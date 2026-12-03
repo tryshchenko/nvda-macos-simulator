@@ -29,7 +29,7 @@ type Stop struct {
 
 func speech(s *engine.Session) []string {
 	var out []string
-	for _, u := range s.Reader.Take() {
+	for _, u := range s.Drain("audit") {
 		out = append(out, u.Text)
 	}
 	return out

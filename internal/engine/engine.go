@@ -5,6 +5,7 @@ package engine
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"nvda-web/internal/browser"
 	"nvda-web/internal/nvda/browsemode"
@@ -16,6 +17,8 @@ type Session struct {
 	Page   *browser.Page
 	Reader *browsemode.Reader
 	Config *config.Config
+
+	history []Event
 }
 
 // Open starts a browser.
@@ -40,4 +43,36 @@ func (s *Session) Navigate(ctx context.Context, url string) error {
 		return fmt.Errorf("read %s: %w", url, err)
 	}
 	return nil
+}
+
+// Event is an announcement with what caused it.
+type Event struct {
+	browsemode.Utterance
+	Trigger string    `json:"trigger"`
+	Time    time.Time `json:"time"`
+}
+
+// Drain returns the announcements since the last call and adds them to the history.
+// JavaScript dialogs count as announcements, because NVDA reads them.
+func (s *Session) Drain(trigger string) []browsemode.Utterance {
+	out := s.Reader.Take()
+	for _, d := range s.Page.TakeDialogs() {
+		action := "dismissed"
+		if d.Accepted {
+			action = "accepted"
+		}
+		out = append(out, browsemode.Utterance{Kind: "dialog", Text: fmt.Sprintf("%s: %s (%s automatically)", d.Type, d.Message, action)})
+	}
+	for _, u := range out {
+		s.history = append(s.history, Event{u, trigger, time.Now()})
+	}
+	if n := len(s.history); n > 5000 {
+		s.history = s.history[n-5000:]
+	}
+	return out
+}
+
+// History returns the last announcements of the session.
+func (s *Session) History(last int) []Event {
+	return s.history[max(0, len(s.history)-last):]
 }
