@@ -93,3 +93,8 @@ func Default() *Config {
 		},
 	}
 }
+
+// LineLimits returns the wrapping settings for browse mode lines.
+func (c *Config) LineLimits() (maxLength int, screenLayout bool) {
+	return c.MaxLineLength, c.UseScreenLayout
+}

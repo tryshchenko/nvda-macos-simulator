@@ -1,0 +1,1720 @@
+[
+ {
+  "name": "Announce list item when moving by word or character",
+  "test": "announce_list_item_when_moving_by_word_or_character",
+  "html": "\n\t\t\t<div contenteditable=\"true\">\n\t\t\t\t<p>Before list</p>\n\t\t\t\t<ul style=\"list-style-type:none\">\n\t\t\t\t\t<li>small cat</li>\n\t\t\t\t\t<li>big dog</li>\n\t\t\t\t</ul>\n\t\t\t</div>\n\t\t",
+  "steps": [
+   {
+    "key": "NVDA+space",
+    "want": "Focus mode"
+   },
+   {
+    "key": "tab",
+    "want": "section  multi line  editable  Before list"
+   },
+   {
+    "key": "downArrow",
+    "want": "list  small cat"
+   },
+   {
+    "key": "control+rightArrow",
+    "want": "cat"
+   },
+   {
+    "key": "rightArrow",
+    "want": "a"
+   },
+   {
+    "key": "end",
+    "want": "blank"
+   },
+   {
+    "key": "rightArrow",
+    "want": "list item  level 1\nb"
+   },
+   {
+    "key": "leftArrow",
+    "want": "list item  level 1"
+   },
+   {
+    "key": "control+rightArrow",
+    "want": "list item  level 1  big"
+   },
+   {
+    "key": "control+leftArrow",
+    "want": "list item  level 1"
+   }
+  ]
+ },
+ {
+  "name": "i7562",
+  "test": "test_i7562",
+  "html": "\n\t\t\t<div contenteditable=\"true\">\n\t\t\t\t<p>before</p>\n\t\t\t\t<ul>\n\t\t\t\t\t<li>frogs</li>\n\t\t\t\t\t<li>birds</li>\n\t\t\t\t</ul>\n\t\t\t\t<p>after</p>\n\t\t\t</div>\n\t\t",
+  "steps": [
+   {
+    "key": "NVDA+space",
+    "want": "Focus mode"
+   },
+   {
+    "key": "tab",
+    "want": "section  multi line  editable  before"
+   },
+   {
+    "key": "downArrow",
+    "want": "list  bullet  frogs"
+   },
+   {
+    "key": "downArrow",
+    "want": "bullet  birds"
+   },
+   {
+    "key": "downArrow",
+    "want": "out of list  after"
+   }
+  ]
+ },
+ {
+  "name": "pr11606",
+  "test": "test_pr11606",
+  "html": "\n\t\t\t<div contenteditable=\"true\">\n\t\t\t\t<ul>\n\t\t\t\t\t<li><a href=\"#\">A</a> <a href=\"#\">B</a></li>\n\t\t\t\t\t<li>C D</li>\n\t\t\t\t</ul>\n\t\t\t</div>\n\t\t",
+  "steps": [
+   {
+    "key": "NVDA+space",
+    "want": "Focus mode"
+   },
+   {
+    "key": "tab",
+    "want": "section  multi line  editable  list  bullet  link  A    link  B"
+   },
+   {
+    "key": "rightArrow",
+    "want": "out of link\nspace"
+   },
+   {
+    "key": "end",
+    "want": "blank"
+   },
+   {
+    "key": "NVDA+upArrow",
+    "want": "bullet  link  A    link  B"
+   }
+  ]
+ },
+ {
+  "name": "focus mode is turned on on focused read-only list item",
+  "test": "test_focus_mode_on_focusable_read_only_lists",
+  "html": "\n\t\t<a href=\"#\">before Target</a>\n\t\t<div role=\"list\" aria-label=\"Messages\" tabindex=\"-1\">\n\t\t\t<div role=\"listitem\" tabindex=\"0\" aria-label=\"Todd Kloots Hello all. At 1:30 PM\">\n\t\t\t\t<div role=\"document\" aria-roledescription=\"message\">\n\t\t\t\t\t<a href=\"/kloots\" class=\"sender\">Todd Kloots</a> <a href=\"/time\" class=\"time\">1:30 PM</a>\n\t\t\t\t\t<p>Hello all.</p>\n\t\t\t\t</div>\n\t\t\t</div>\n\t\t</div>\n\t\t",
+  "steps": [
+   {
+    "key": "tab",
+    "want": "before Target  link"
+   },
+   {
+    "key": "tab",
+    "want": "Messages  list\nlevel 1  Todd Kloots Hello all. At 1:30 PM  1 of 1\nFocus mode"
+   }
+  ]
+ },
+ {
+  "name": "ARIA details",
+  "test": "test_mark_aria_details",
+  "html": "\n\t\t<div class=\"editor\" contenteditable spellcheck=\"false\" role=\"textbox\" aria-multiline=\"true\">\n\t\t\t<p>The word <mark aria-details=\"cat-details\">cat</mark> has a comment tied to it.</p>\n\t\t</div>\n\t\t<p>Hello <span\n\t\t\taria-details=\"link-details\"\n\t\t\trole=\"mark\">this is a <a href=\"https://www.google.com/\">test</a></span></p>\n\t\t<div>\n\t\t\t<div id=\"cat-details\" role=\"comment\">Cats go woof BTW<br>&mdash;Jonathon Commentor\n\t\t\t\t<div role=\"comment\">No they don't<br>&mdash;Zara</div>\n\t\t\t</div>\n\t\t\t<div role=\"form\">\n\t\t\t\t<textarea cols=\"80\" placeholder=\"Add reply...\"></textarea>\n\t\t\t\t<input type=\"submit\">\n\t\t\t</div>\n\t\t</div>\n\t\t<div id=\"link-details\" role=\"note\">\n\t\t\t<p>Nested in a container</p>\n\t\t</div>\n\t\t",
+  "steps": [
+   {
+    "config": "reviewCursor.followCaret",
+    "value": true
+   },
+   {
+    "config": "reviewCursor.followFocus",
+    "value": true
+   },
+   {
+    "key": "downArrow",
+    "want": "edit  multi line  The word  highlighted  has comment  cat  out of highlighted  has a comment tied to it."
+   },
+   {
+    "key": "control+rightArrow",
+    "want": "word"
+   },
+   {
+    "key": "NVDA+d",
+    "want": "No additional details"
+   },
+   {
+    "key": "control+rightArrow",
+    "want": "highlighted  has comment  cat  out of highlighted"
+   },
+   {
+    "key": "NVDA+d",
+    "want": "Cats go woof BTW —Jonathon Commentor No they don't —Zara"
+   },
+   {
+    "key": "downArrow",
+    "want": "out of edit  Hello  highlighted  has details  this is a  link  test"
+   },
+   {
+    "key": "k",
+    "want": "test  link"
+   },
+   {
+    "key": "upArrow",
+    "want": "out of highlighted  edit  multi line  The word  highlighted  has comment  cat  out of highlighted  has a comment tied to it."
+   },
+   {
+    "key": "k",
+    "want": "highlighted  has details  test  link"
+   },
+   {
+    "key": "NVDA+d",
+    "want": "No additional details"
+   },
+   {
+    "key": "upArrow"
+   },
+   {
+    "key": "upArrow",
+    "want": "out of edit  Test page load complete"
+   },
+   {
+    "key": "NVDA+space",
+    "want": "Focus mode"
+   },
+   {
+    "key": "tab",
+    "want": "edit  multi line  The word  highlighted  has comment  cat  out of highlighted  has a comment tied to it."
+   },
+   {
+    "key": "NVDA+d",
+    "want": "No additional details"
+   },
+   {
+    "key": "control+rightArrow"
+   },
+   {
+    "key": "control+rightArrow",
+    "want": "highlighted  has comment  cat  out of highlighted"
+   },
+   {
+    "key": "NVDA+d",
+    "want": "Cats go woof BTW —Jonathon Commentor No they don't —Zara"
+   },
+   {
+    "key": "tab",
+    "want": "highlighted  has details\ntest  link"
+   },
+   {
+    "key": "NVDA+d",
+    "want": "No additional details"
+   }
+  ]
+ },
+ {
+  "name": "ARIA details with free review and nav",
+  "test": "test_mark_aria_details_FreeReviewCursor",
+  "html": "\n\t\t<div class=\"editor\" contenteditable spellcheck=\"false\" role=\"textbox\" aria-multiline=\"true\">\n\t\t\t<p>The word <mark aria-details=\"cat-details\">cat</mark> has a comment tied to it.</p>\n\t\t</div>\n\t\t<p>Hello <span\n\t\t\taria-details=\"link-details\"\n\t\t\trole=\"mark\">this is a <a href=\"https://www.google.com/\">test</a></span></p>\n\t\t<div>\n\t\t\t<div id=\"cat-details\" role=\"comment\">Cats go woof BTW<br>&mdash;Jonathon Commentor\n\t\t\t\t<div role=\"comment\">No they don't<br>&mdash;Zara</div>\n\t\t\t</div>\n\t\t\t<div role=\"form\">\n\t\t\t\t<textarea cols=\"80\" placeholder=\"Add reply...\"></textarea>\n\t\t\t\t<input type=\"submit\">\n\t\t\t</div>\n\t\t</div>\n\t\t<div id=\"link-details\" role=\"note\">\n\t\t\t<p>Nested in a container</p>\n\t\t</div>\n\t\t",
+  "steps": [
+   {
+    "config": "reviewCursor.followCaret",
+    "value": false
+   },
+   {
+    "config": "reviewCursor.followFocus",
+    "value": false
+   },
+   {
+    "key": "downArrow",
+    "want": "edit  multi line  The word  highlighted  has comment  cat  out of highlighted  has a comment tied to it."
+   },
+   {
+    "key": "control+rightArrow",
+    "want": "word"
+   },
+   {
+    "key": "NVDA+d",
+    "want": "No additional details"
+   },
+   {
+    "key": "control+rightArrow",
+    "want": "highlighted  has comment  cat  out of highlighted"
+   },
+   {
+    "key": "NVDA+d",
+    "want": "Cats go woof BTW —Jonathon Commentor No they don't —Zara"
+   },
+   {
+    "key": "downArrow",
+    "want": "out of edit  Hello  highlighted  has details  this is a  link  test"
+   },
+   {
+    "key": "k",
+    "want": "test  link"
+   },
+   {
+    "key": "upArrow",
+    "want": "out of highlighted  edit  multi line  The word  highlighted  has comment  cat  out of highlighted  has a comment tied to it."
+   },
+   {
+    "key": "k",
+    "want": "highlighted  has details  test  link"
+   },
+   {
+    "key": "NVDA+d",
+    "want": "No additional details"
+   },
+   {
+    "key": "upArrow"
+   },
+   {
+    "key": "upArrow",
+    "want": "out of edit  Test page load complete"
+   },
+   {
+    "key": "NVDA+space",
+    "want": "Focus mode"
+   },
+   {
+    "key": "tab",
+    "want": "edit  multi line  The word  highlighted  has comment  cat  out of highlighted  has a comment tied to it."
+   },
+   {
+    "key": "NVDA+d",
+    "want": "No additional details"
+   },
+   {
+    "key": "control+rightArrow"
+   },
+   {
+    "key": "control+rightArrow",
+    "want": "highlighted  has comment  cat  out of highlighted"
+   },
+   {
+    "key": "NVDA+d",
+    "want": "Cats go woof BTW —Jonathon Commentor No they don't —Zara"
+   },
+   {
+    "key": "tab",
+    "want": "highlighted  has details\ntest  link"
+   },
+   {
+    "key": "NVDA+d",
+    "want": "No additional details"
+   }
+  ]
+ },
+ {
+  "name": "ARIA details noVbuf",
+  "test": "test_aria_details_noVBufNoTextInterface",
+  "html": "\n\t\t<div role=\"application\">\n\t\t\t<button>focus in app</button>\n\t\t\t<p>this is an application, it contains a button with details</p>\n\t\t\t<button aria-details=\"button-details\">push me</button>\n\t\t</div>\n\t\t<div id=\"button-details\" role=\"note\">\n\t\t\t<p>Press to self-destruct</p>\n\t\t</div>\n\t\t",
+  "steps": [
+   {
+    "config": "reviewCursor.followCaret",
+    "value": true
+   },
+   {
+    "config": "reviewCursor.followFocus",
+    "value": true
+   },
+   {
+    "key": "tab",
+    "contains": [
+     "focus in app"
+    ]
+   },
+   {
+    "key": "tab",
+    "want": "push me  button  has details"
+   },
+   {
+    "key": "NVDA+d",
+    "want": "Press to self-destruct"
+   }
+  ]
+ },
+ {
+  "name": "ARIA details noVbuf with free review and nav",
+  "test": "test_aria_details_noVBufNoTextInterface",
+  "html": "\n\t\t<div role=\"application\">\n\t\t\t<button>focus in app</button>\n\t\t\t<p>this is an application, it contains a button with details</p>\n\t\t\t<button aria-details=\"button-details\">push me</button>\n\t\t</div>\n\t\t<div id=\"button-details\" role=\"note\">\n\t\t\t<p>Press to self-destruct</p>\n\t\t</div>\n\t\t",
+  "steps": [
+   {
+    "config": "reviewCursor.followCaret",
+    "value": true
+   },
+   {
+    "config": "reviewCursor.followFocus",
+    "value": true
+   },
+   {
+    "key": "tab",
+    "contains": [
+     "focus in app"
+    ]
+   },
+   {
+    "key": "tab",
+    "want": "push me  button  has details"
+   },
+   {
+    "key": "NVDA+d",
+    "want": "Press to self-destruct"
+   }
+  ]
+ },
+ {
+  "name": "ARIA description Focus Mode",
+  "test": "test_ariaDescription_focusMode",
+  "html": "\n\t\t\t<div>\n\t\t\t\t<div\n\t\t\t\t\tcontenteditable=\"\"\n\t\t\t\t\tspellcheck=\"false\"\n\t\t\t\t\trole=\"textbox\"\n\t\t\t\t\taria-multiline=\"true\"\n\t\t\t\t><p>This is a line with no annotation</p>\n\t\t\t\t<p><span\n\t\t\t\t\t\taria-description=\"User nearby, Aaron\"\n\t\t\t\t\t>Here is a sentence that is being edited by someone else.</span>\n\t\t\t\t\t<b>Multiple can edit this.</b></p>\n\t\t\t\t<p>An element with a role, follow <a\n\t\t\t\t\thref=\"www.google.com\"\n\t\t\t\t\taria-description=\"opens in a new tab\"\n\t\t\t\t\t>to google's</a\n\t\t\t\t> website</p>\n\t\t\t\t<p>Testing the title attribute, <a\n\t\t\t\t\thref=\"www.google.com\"\n\t\t\t\t\ttitle=\"conduct a search\"\n\t\t\t\t\t>to google's</a\n\t\t\t\t> website</p>\n\t\t\t\t</div>\n\t\t\t</div>\n\t\t",
+  "steps": [
+   {
+    "key": "tab",
+    "want": "edit  multi line  This is a line with no annotation\nFocus mode"
+   },
+   {
+    "key": "downArrow",
+    "want": "User nearby, Aaron  Here is a sentence that is being edited by someone else.  Multiple can edit this."
+   },
+   {
+    "key": "downArrow",
+    "want": "An element with a role, follow  link  opens in a new tab  to google's  website"
+   },
+   {
+    "key": "downArrow",
+    "want": "Testing the title attribute,  link  to google's  website"
+   }
+  ]
+ },
+ {
+  "name": "ARIA description Browse Mode",
+  "test": "test_ariaDescription_browseMode",
+  "html": "\n\t\t\t<div>\n\t\t\t\t<div\n\t\t\t\t\tcontenteditable=\"\"\n\t\t\t\t\tspellcheck=\"false\"\n\t\t\t\t\trole=\"textbox\"\n\t\t\t\t\taria-multiline=\"true\"\n\t\t\t\t><p>This is a line with no annotation</p>\n\t\t\t\t<p><span\n\t\t\t\t\t\taria-description=\"User nearby, Aaron\"\n\t\t\t\t\t>Here is a sentence that is being edited by someone else.</span>\n\t\t\t\t\t<b>Multiple can edit this.</b></p>\n\t\t\t\t<p>An element with a role, follow <a\n\t\t\t\t\thref=\"www.google.com\"\n\t\t\t\t\taria-description=\"opens in a new tab\"\n\t\t\t\t\t>to google's</a\n\t\t\t\t> website</p>\n\t\t\t\t<p>Testing the title attribute, <a\n\t\t\t\t\thref=\"www.google.com\"\n\t\t\t\t\ttitle=\"conduct a search\"\n\t\t\t\t\t>to google's</a\n\t\t\t\t> website</p>\n\t\t\t\t</div>\n\t\t\t</div>\n\t\t",
+  "steps": [
+   {
+    "key": "downArrow",
+    "want": "edit  multi line  This is a line with no annotation"
+   },
+   {
+    "key": "downArrow",
+    "want": "User nearby, Aaron  Here is a sentence that is being edited by someone else.  Multiple can edit this."
+   },
+   {
+    "key": "downArrow",
+    "want": "An element with a role, follow  link  opens in a new tab  to google's  website"
+   },
+   {
+    "key": "downArrow",
+    "want": "Testing the title attribute,  link  to google's  website"
+   }
+  ]
+ },
+ {
+  "name": "ARIA description Say All",
+  "test": "test_ariaDescription_sayAll",
+  "html": "\n\t\t\t<div>\n\t\t\t\t<div\n\t\t\t\t\tcontenteditable=\"\"\n\t\t\t\t\tspellcheck=\"false\"\n\t\t\t\t\trole=\"textbox\"\n\t\t\t\t\taria-multiline=\"true\"\n\t\t\t\t><p>This is a line with no annotation</p>\n\t\t\t\t<p><span\n\t\t\t\t\t\taria-description=\"User nearby, Aaron\"\n\t\t\t\t\t>Here is a sentence that is being edited by someone else.</span>\n\t\t\t\t\t<b>Multiple can edit this.</b></p>\n\t\t\t\t<p>An element with a role, follow <a\n\t\t\t\t\thref=\"www.google.com\"\n\t\t\t\t\taria-description=\"opens in a new tab\"\n\t\t\t\t\t>to google's</a\n\t\t\t\t> website</p>\n\t\t\t\t<p>Testing the title attribute, <a\n\t\t\t\t\thref=\"www.google.com\"\n\t\t\t\t\ttitle=\"conduct a search\"\n\t\t\t\t\t>to google's</a\n\t\t\t\t> website</p>\n\t\t\t\t</div>\n\t\t\t</div>\n\t\t",
+  "steps": [
+   {
+    "key": "NVDA+downArrow",
+    "want": "Test page load complete\nedit  multi line  This is a line with no annotation\nUser nearby, Aaron  Here is a sentence that is being edited by someone else.\nMultiple can edit this.\nAn element with a role, follow  link  opens in a new tab  to google's  website\nTesting the title attribute,  link  to google's  website  out of edit\nAfter Test Case Marker"
+   }
+  ]
+ },
+ {
+  "name": "ARIA details role",
+  "test": "test_mark_aria_details_role",
+  "html": "\n\t\t<div class=\"editor\" contenteditable spellcheck=\"false\" role=\"textbox\" aria-multiline=\"true\">\n\t\t\t<p>\n\t\t\t\t<span aria-details=\"endnote-details\">doc-endnote,</span>\n\t\t\t\t<span aria-details=\"footnote-details\">doc-footnote,</span>\n\t\t\t\t<span aria-details=\"comment-details\">comment,</span>\n\t\t\t\t<span aria-details=\"definition-details-as-tag\" role=\"term\">definition,</span>\n\t\t\t\t<span aria-details=\"definition-details-as-role\" role=\"term\">definition,</span>\n\t\t\t\t<span aria-details=\"unknown-details\">form</span>\n\t\t\t</p>\n\t\t</div>\n\t\t<div>\n\t\t\t<p>\n\t\t\t\t<!-- Supported by Chrome attribute details-roles -->\n\t\t\t\t<div id=\"endnote-details\" role=\"doc-endnote\">details with role doc-endnote</div>\n\t\t\t\t<div id=\"footnote-details\" role=\"doc-footnote\">details with role doc-footnote</div>\n\t\t\t\t<div id=\"comment-details\" role=\"comment\">details with role comment</div>\n\t\t\t\t<!--\n\t\t\t\t\tWhen using the following syntax, the dfn tag holds the role \"term\",\n\t\t\t\t\tand the accompanying text becomes the \"definition\".\n\t\t\t\t\tAuthors may expected the aria-details to target the definition.\n\t\t\t\t\tIt is uncertain as to which element aria-details\n\t\t\t\t\tshould point towards, but we assume the dfn tag in this case,\n\t\t\t\t\tas the accompanying definition text is not specifically captured by an HTML element.\n\t\t\t\t-->\n\t\t\t\t<p>\n\t\t\t\t\t<dfn id=\"definition-details-as-tag\">definition</dfn>:\n\t\t\t\t\tdetails with tag definition\n\t\t\t\t</p>\n\t\t\t\t<!--\n\t\t\t\t\tAuthors may expected the aria-details to target the definition.\n\t\t\t\t\tAs the definition text is specifically captured by an HTML element with role \"definition\",\n\t\t\t\t\twe map to that element.\n\t\t\t\t\tThis is inconsistent with previous example, using the dfn tag.\n\t\t\t\t-->\n\t\t\t\t<p>\n\t\t\t\t\t<span role=\"term\">definition</span>:\n\t\t\t\t\t<span id=\"definition-details-as-role\" role=\"definition\">details with role definition</span>\n\t\t\t\t</p>\n\t\t\t\t<!-- Included as \"form\" is not supported by Chrome attribute details-roles -->\n\t\t\t\t<div id=\"unknown-details\" role=\"form\">details with role form</div>\n\t\t\t</p>\n\t\t</div>\n\t\t",
+  "steps": [
+   {
+    "key": "downArrow",
+    "want": "edit  multi line  has details  doc-endnote,    has foot note  doc-footnote,    has comment  comment,    has details  definition,    has details  definition,    has details  form"
+   },
+   {
+    "key": "upArrow",
+    "want": "out of edit  Test page load complete"
+   },
+   {
+    "key": "NVDA+space",
+    "want": "Focus mode"
+   },
+   {
+    "key": "tab",
+    "want": "edit  multi line  has details  doc-endnote,    has foot note  doc-footnote,    has comment  comment,    has details  definition,    has details  definition,    has details  form"
+   }
+  ]
+ },
+ {
+  "name": "multiple ARIA details targets",
+  "test": "test_annotations_multi_target",
+  "truncated": "ListComp",
+  "html": "\n\t\t<div class=\"editor\" contenteditable spellcheck=\"false\" role=\"textbox\" aria-multiline=\"true\">\n\t\t\t<span aria-details=\"footnote-details comment-details form-details\">example origin</span>\n\t\t</div>\n\t\t<div>\n\t\t\t<p>\n\t\t\t\t<div id=\"footnote-details\" role=\"doc-footnote\">example footnote</div>\n\t\t\t\t<div id=\"comment-details\" role=\"comment\">example comment</div>\n\t\t\t\t<div id=\"form-details\" role=\"form\">example form</div>\n\t\t\t</p>\n\t\t</div>\n\t\t",
+  "steps": [
+   {
+    "key": "downArrow",
+    "contains": [
+     "has foot note",
+     "has comment",
+     "has details",
+     "example origin"
+    ]
+   },
+   {
+    "key": "upArrow",
+    "want": "out of edit  Test page load complete"
+   },
+   {
+    "key": "NVDA+space",
+    "want": "Focus mode"
+   },
+   {
+    "key": "tab",
+    "contains": [
+     "has foot note",
+     "has comment",
+     "has details",
+     "example origin"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "i13307",
+  "test": "test_i13307",
+  "html": "\n\t\t<p>navigation landmark with aria-label</p>\n\t\t<nav aria-label=\"label\">\n\t\t\t<button>inner element</button>\n\t\t</nav>\n\t\t<p>Navigation landmark with aria-labelledby</p>\n\t\t<nav aria-labelledby=\"innerHeading1\">\n\t\t\t<h1 id=\"innerHeading1\">labelled by</h1>\n\t\t\t<button>inner element</button>\n\t\t</nav>\n\t\t<p>Region with aria-label</p>\n\t\t<section aria-label=\"label\">\n\t\t\t<button>inner element</button>\n\t\t</section>\n\t\t<p>Region with aria-labelledby</p>\n\t\t<section aria-labelledby=\"innerHeading2\">\n\t\t\t<h1 id=\"innerHeading2\">labelled by</h1>\n\t\t\t<button>inner element</button>\n\t\t</section>\n\t\t",
+  "steps": [
+   {
+    "key": "tab",
+    "want": "label  navigation landmark  inner element  button"
+   },
+   {
+    "key": "tab",
+    "want": "labelled by  navigation landmark  inner element  button"
+   },
+   {
+    "key": "tab",
+    "want": "label  region  inner element  button"
+   },
+   {
+    "key": "tab",
+    "want": "labelled by  region  inner element  button"
+   }
+  ]
+ },
+ {
+  "name": "Table navigation with merged columns",
+  "test": "test_tableNavigationWithMergedColumns",
+  "html": "\n\t<p>This is text</p>\n\t<table\n\t border=0 cellpadding=0 cellspacing=0 width=192\n\t style='border-collapse: collapse;table-layout:fixed;width:144pt'\n\t>\n\t<col width=64 span=3 style='width:48pt'>\n\t<tr height=20 style='height:15.0pt'>\n\t\t<td height=20 width=64 style='height:15.0pt;width:48pt'>a1</td>\n\t\t<td width=64 style='width:48pt'>b1</td>\n\t\t<td width=64 style='width:48pt'>c1</td>\n\t</tr>\n\t<tr height=20 style='height:15.0pt'>\n\t\t<td colspan=2 height=20 style='height:15.0pt'>a2 and b2</td>\n\t\t<td>c2</td>\n\t</tr>\n\t</table>\n\t",
+  "steps": [
+   {
+    "key": "downArrow",
+    "want": "This is text"
+   },
+   {
+    "key": "downArrow",
+    "want": "table  with 2 rows and 3 columns  row 1  column 1  a 1"
+   },
+   {
+    "key": "downArrow",
+    "want": "column 2  b 1"
+   },
+   {
+    "key": "control+alt+downArrow",
+    "want": "row 2  column 1  through 2  a 2 and b 2"
+   },
+   {
+    "key": "control+alt+upArrow",
+    "want": "row 1  column 2  b 1"
+   }
+  ]
+ },
+ {
+  "name": "Table sayAll commands",
+  "test": "test_tableSayAllCommands",
+  "html": "\n\t\t<p>Hello, world!</p>\n\t\t<table border=3>\n\t\t\t<tr>\n\t\t\t\t<td>A1</td>\n\t\t\t\t<td>B1</td>\n\t\t\t\t<td rowspan=2>C1+C2</td>\n\t\t\t\t<td>D1</td>\n\t\t\t\t<td>E1</td>\n\t\t\t</tr>\n\t\t\t<tr>\n\t\t\t\t<td>A2</td>\n\t\t\t\t<td>B2</td>\n\t\t\t\t<td>D2</td>\n\t\t\t\t<td>E2</td>\n\t\t\t</tr>\n\t\t\t<tr>\n\t\t\t\t<td colspan=2>A3+B3</td>\n\t\t\t\t<td>C3</td>\n\t\t\t\t<td colspan=2>D3+E3</td>\n\t\t\t</tr>\n\t\t\t<tr>\n\t\t\t\t<td>A4</td>\n\t\t\t\t<td>B4</td>\n\t\t\t\t<td colspan=2 rowspan=2>C4+D4+<br>C5+D5</td>\n\t\t\t\t<td>E4</td>\n\t\t\t</tr>\n\t\t\t<tr>\n\t\t\t\t<td>A5</td>\n\t\t\t\t<td>B5</td>\n\t\t\t\t<td>E5</td>\n\t\t\t</tr>\n\t\t</table>\n\t\t<p>Bye-bye, world!</p>\n\t",
+  "steps": [
+   {
+    "key": "t",
+    "want": "table  with 5 rows and 5 columns  row 1  column 1  A 1"
+   },
+   {
+    "key": "control+alt+pageUp"
+   },
+   {
+    "key": "control+alt+home"
+   },
+   {
+    "key": "control+alt+rightArrow"
+   },
+   {
+    "key": "control+alt+downArrow",
+    "want": "row 2  B 2"
+   },
+   {
+    "key": "NVDA+control+alt+downArrow",
+    "want": "B 2\nrow 3  column 1  through 2  A 3 plus B 3\nrow 4  column 2  B 4\nrow 5  B 5"
+   },
+   {
+    "key": "NVDA+upArrow",
+    "want": "B 5"
+   },
+   {
+    "key": "control+alt+pageUp"
+   },
+   {
+    "key": "control+alt+home"
+   },
+   {
+    "key": "control+alt+rightArrow"
+   },
+   {
+    "key": "control+alt+downArrow",
+    "want": "row 2  B 2"
+   },
+   {
+    "key": "NVDA+control+alt+rightArrow",
+    "want": "B 2\nrow 1  through 2  column 3  C 1 plus C 2\nrow 2  D 2\ncolumn 4  E 2"
+   },
+   {
+    "key": "NVDA+upArrow",
+    "want": "E 2"
+   },
+   {
+    "key": "control+alt+pageUp"
+   },
+   {
+    "key": "control+alt+home"
+   },
+   {
+    "key": "control+alt+downArrow"
+   },
+   {
+    "key": "control+alt+downArrow",
+    "want": "row 3  column 1  through 2  A 3 plus B 3"
+   },
+   {
+    "key": "NVDA+control+alt+rightArrow",
+    "want": "A 3 plus B 3\ncolumn 3  C 3\ncolumn 4  through 5  D 3 plus E 3"
+   },
+   {
+    "key": "NVDA+upArrow",
+    "want": "D 3 plus E 3"
+   }
+  ]
+ },
+ {
+  "name": "Table Speak All commands",
+  "test": "test_tableSpeakAllCommands",
+  "html": "\n\t\t<p>Hello, world!</p>\n\t\t<table border=3>\n\t\t\t<tr>\n\t\t\t\t<td>A1</td>\n\t\t\t\t<td>B1</td>\n\t\t\t\t<td rowspan=2>C1+C2</td>\n\t\t\t\t<td>D1</td>\n\t\t\t\t<td>E1</td>\n\t\t\t</tr>\n\t\t\t<tr>\n\t\t\t\t<td>A2</td>\n\t\t\t\t<td>B2</td>\n\t\t\t\t<td>D2</td>\n\t\t\t\t<td>E2</td>\n\t\t\t</tr>\n\t\t\t<tr>\n\t\t\t\t<td colspan=2>A3+B3</td>\n\t\t\t\t<td>C3</td>\n\t\t\t\t<td colspan=2>D3+E3</td>\n\t\t\t</tr>\n\t\t\t<tr>\n\t\t\t\t<td>A4</td>\n\t\t\t\t<td>B4</td>\n\t\t\t\t<td colspan=2 rowspan=2>C4+D4+<br>C5+D5</td>\n\t\t\t\t<td>E4</td>\n\t\t\t</tr>\n\t\t\t<tr>\n\t\t\t\t<td>A5</td>\n\t\t\t\t<td>B5</td>\n\t\t\t\t<td>E5</td>\n\t\t\t</tr>\n\t\t</table>\n\t\t<p>Bye-bye, world!</p>\n\t",
+  "steps": [
+   {
+    "key": "t",
+    "want": "table  with 5 rows and 5 columns  row 1  column 1  A 1"
+   },
+   {
+    "key": "control+alt+pageUp"
+   },
+   {
+    "key": "control+alt+home"
+   },
+   {
+    "key": "control+alt+rightArrow"
+   },
+   {
+    "key": "control+alt+downArrow",
+    "want": "row 2  B 2"
+   },
+   {
+    "key": "NVDA+control+alt+upArrow",
+    "want": "row 1  B 1\nrow 2  B 2\nrow 3  column 1  through 2  A 3 plus B 3\nrow 4  column 2  B 4\nrow 5  B 5"
+   },
+   {
+    "key": "NVDA+upArrow",
+    "want": "row 2  B 2"
+   },
+   {
+    "key": "NVDA+control+alt+leftArrow",
+    "want": "column 1  A 2\ncolumn 2  B 2\nrow 1  through 2  column 3  C 1 plus C 2\nrow 2  D 2\ncolumn 4  E 2"
+   },
+   {
+    "key": "NVDA+upArrow",
+    "want": "column 2  B 2"
+   }
+  ]
+ },
+ {
+  "name": "Table sayAll axis caching for merged cells",
+  "test": "test_tableSayAllAxisCachingForMergedCells",
+  "html": "\n\t\t<p>Hello, world!</p>\n\t\t<table border=3>\n\t\t\t<tr>\n\t\t\t\t<td>A1</td>\n\t\t\t\t<td>B1</td>\n\t\t\t\t<td rowspan=2>C1+C2</td>\n\t\t\t\t<td>D1</td>\n\t\t\t\t<td>E1</td>\n\t\t\t</tr>\n\t\t\t<tr>\n\t\t\t\t<td>A2</td>\n\t\t\t\t<td>B2</td>\n\t\t\t\t<td>D2</td>\n\t\t\t\t<td>E2</td>\n\t\t\t</tr>\n\t\t\t<tr>\n\t\t\t\t<td colspan=2>A3+B3</td>\n\t\t\t\t<td>C3</td>\n\t\t\t\t<td colspan=2>D3+E3</td>\n\t\t\t</tr>\n\t\t\t<tr>\n\t\t\t\t<td>A4</td>\n\t\t\t\t<td>B4</td>\n\t\t\t\t<td colspan=2 rowspan=2>C4+D4+<br>C5+D5</td>\n\t\t\t\t<td>E4</td>\n\t\t\t</tr>\n\t\t\t<tr>\n\t\t\t\t<td>A5</td>\n\t\t\t\t<td>B5</td>\n\t\t\t\t<td>E5</td>\n\t\t\t</tr>\n\t\t</table>\n\t\t<p>Bye-bye, world!</p>\n\t",
+  "steps": [
+   {
+    "key": "t",
+    "want": "table  with 5 rows and 5 columns  row 1  column 1  A 1"
+   },
+   {
+    "key": "control+alt+pageUp"
+   },
+   {
+    "key": "control+alt+end"
+   },
+   {
+    "key": "control+alt+leftArrow"
+   },
+   {
+    "key": "control+alt+downArrow"
+   },
+   {
+    "key": "control+alt+downArrow"
+   },
+   {
+    "key": "control+alt+downArrow",
+    "want": "row 4  column 3  through row 5 column 4  C 4 plus D 4 plus  C 5 plus D 5"
+   },
+   {
+    "key": "NVDA+control+alt+upArrow",
+    "want": "row 1  column 4  D 1\nrow 2  column 3  D 2\nrow 3  column 4  through 5  D 3 plus E 3\nrow 4  column 3  through row 5 column 4  C 4 plus D 4 plus  C 5 plus D 5"
+   }
+  ]
+ },
+ {
+  "name": "Table in style display: table",
+  "test": "test_tableInStyleDisplayTable",
+  "html": "\n\t\t\t<p>Paragraph</p>\n\t\t\t<div style=\"display:table\">\n\t\t\t\t<table>\n\t\t\t\t\t<thead>\n\t\t\t\t\t\t<tr>\n\t\t\t\t\t\t\t<th>First heading</th>\n\t\t\t\t\t\t\t<th>Second heading</th>\n\t\t\t\t\t\t</tr>\n\t\t\t\t\t</thead>\n\t\t\t\t\t<tbody>\n\t\t\t\t\t\t<tr>\n\t\t\t\t\t\t\t<td>First content cell</td>\n\t\t\t\t\t\t\t<td>Second content cell</td>\n\t\t\t\t\t\t</tr>\n\t\t\t\t\t</tbody>\n\t\t\t\t</table>\n\t\t\t</div>\n\t\t",
+  "steps": [
+   {
+    "key": "t",
+    "want": "table  with 2 rows and 2 columns  row 1  column 1  First heading"
+   },
+   {
+    "key": "control+alt+downArrow",
+    "want": "row 2  First content cell"
+   }
+  ]
+ },
+ {
+  "name": "i10840",
+  "test": "test_i10840",
+  "html": "\n\t\t\t<table>\n\t\t\t\t<thead>\n\t\t\t\t\t<tr>\n\t\t\t\t\t\t<th>Month</th>\n\t\t\t\t\t\t<th>items</th>\n\t\t\t\t\t</tr>\n\t\t\t\t</thead>\n\t\t\t\t<tbody>\n\t\t\t\t\t<tr>\n\t\t\t\t\t\t<td>January</td>\n\t\t\t\t\t\t<td>100</td>\n\t\t\t\t\t</tr>\n\t\t\t\t\t<tr>\n\t\t\t\t\t\t<td>February</td>\n\t\t\t\t\t\t<td>80</td>\n\t\t\t\t\t</tr>\n\t\t\t\t</tbody>\n\t\t\t\t<tfoot>\n\t\t\t\t\t<tr>\n\t\t\t\t\t\t<td>Sum</td>\n\t\t\t\t\t\t<td>180</td>\n\t\t\t\t\t</tr>\n\t\t\t\t</tfoot>\n\t\t\t\t</table>\n\t\t",
+  "steps": [
+   {
+    "key": "t",
+    "want": "table  with 4 rows and 2 columns  row 1  column 1  Month"
+   },
+   {
+    "key": "control+alt+rightArrow",
+    "want": "column 2  items"
+   }
+  ]
+ },
+ {
+  "name": "i10890",
+  "test": "test_i10890",
+  "html": "\n\t\t\t<iframe src=\"/content/patterns/grid/examples/data-grids.html\"></iframe>\n\t\t",
+  "steps": [
+   {
+    "config": "documentFormatting.reportClickable",
+    "value": false
+   },
+   {
+    "key": "3"
+   },
+   {
+    "key": "3",
+    "want": "Example 2: Sortable Data Grid With Editable Cells  heading  level 3"
+   },
+   {
+    "key": "t",
+    "want": "Transactions January 1 through January 7  table  with 8 rows and 6 columns  row 1  column 1  sorted ascending  Date  button"
+   },
+   {
+    "key": "space",
+    "want": "sorted descending"
+   }
+  ]
+ },
+ {
+  "name": "Report language disabled",
+  "test": "test_reportLanguageDisabled",
+  "html": "\n\t\t<p><span lang=\"fr\">Cyrille</span> created this <span lang=\"unknown\">test:</span> Let's mention <span lang=\"es-ES\">Noelia</span> and <span lang=\"la\">Leonem</span> in the same sentence.</p>\n\t",
+  "steps": [
+   {
+    "config": "speech.autoLanguageSwitching",
+    "value": true
+   },
+   {
+    "config": "speech.autoDialectSwitching",
+    "value": false
+   },
+   {
+    "config": "speech.reportLanguage",
+    "value": false
+   },
+   {
+    "config": "speech.reportNotSupportedLanguage",
+    "value": "off"
+   },
+   {
+    "key": "downArrow",
+    "want": "Cyrille  created this  test:  Let's mention  Noelia  and  Leonem  in the same sentence."
+   }
+  ]
+ },
+ {
+  "name": "Report language enabled",
+  "test": "test_reportLanguageEnabled",
+  "html": "\n\t\t<p><span lang=\"fr\">Cyrille</span> created this <span lang=\"unknown\">test:</span> Let's mention <span lang=\"es-ES\">Noelia</span> and <span lang=\"la\">Leonem</span> in the same sentence.</p>\n\t",
+  "steps": [
+   {
+    "config": "speech.autoLanguageSwitching",
+    "value": false
+   },
+   {
+    "config": "speech.autoDialectSwitching",
+    "value": false
+   },
+   {
+    "config": "speech.reportLanguage",
+    "value": true
+   },
+   {
+    "config": "speech.reportNotSupportedLanguage",
+    "value": "off"
+   },
+   {
+    "key": "downArrow",
+    "want": "French  Cyrille  English  created this  unknown  test:  English  Let's mention  Spanish (Spain)  Noelia  English  and  Latin  Leonem  English  in the same sentence."
+   }
+  ]
+ },
+ {
+  "name": "Report language without dialects",
+  "test": "test_reportLanguageWithoutDialects",
+  "html": "\n\t\t<p><span lang=\"fr\">Cyrille</span> created this <span lang=\"unknown\">test:</span> Let's mention <span lang=\"es-ES\">Noelia</span> and <span lang=\"la\">Leonem</span> in the same sentence.</p>\n\t",
+  "steps": [
+   {
+    "config": "speech.autoLanguageSwitching",
+    "value": true
+   },
+   {
+    "config": "speech.autoDialectSwitching",
+    "value": false
+   },
+   {
+    "config": "speech.reportLanguage",
+    "value": true
+   },
+   {
+    "config": "speech.reportNotSupportedLanguage",
+    "value": "off"
+   },
+   {
+    "key": "downArrow",
+    "want": "French  Cyrille  English  created this  unknown  test:  English  Let's mention  Spanish  Noelia  English  and  Latin  Leonem  English  in the same sentence."
+   }
+  ]
+ },
+ {
+  "name": "Report not supported language without other languages",
+  "test": "test_reportNotSupportedLanguageWithoutOtherLanguages",
+  "html": "\n\t\t<p><span lang=\"fr\">Cyrille</span> created this <span lang=\"unknown\">test:</span> Let's mention <span lang=\"es-ES\">Noelia</span> and <span lang=\"la\">Leonem</span> in the same sentence.</p>\n\t",
+  "steps": [
+   {
+    "config": "speech.autoLanguageSwitching",
+    "value": true
+   },
+   {
+    "config": "speech.autoDialectSwitching",
+    "value": false
+   },
+   {
+    "config": "speech.reportLanguage",
+    "value": false
+   },
+   {
+    "config": "speech.reportNotSupportedLanguage",
+    "value": "speech"
+   },
+   {
+    "key": "downArrow",
+    "want": "Cyrille  created this  unknown (not supported)  test:  Let's mention  Noelia  and  Leonem  in the same sentence."
+   }
+  ]
+ },
+ {
+  "name": "Report not supported language and other languages",
+  "test": "test_reportNotSupportedLanguageAndOtherLanguages",
+  "html": "\n\t\t<p><span lang=\"fr\">Cyrille</span> created this <span lang=\"unknown\">test:</span> Let's mention <span lang=\"es-ES\">Noelia</span> and <span lang=\"la\">Leonem</span> in the same sentence.</p>\n\t",
+  "steps": [
+   {
+    "config": "speech.autoLanguageSwitching",
+    "value": true
+   },
+   {
+    "config": "speech.autoDialectSwitching",
+    "value": false
+   },
+   {
+    "config": "speech.reportLanguage",
+    "value": true
+   },
+   {
+    "config": "speech.reportNotSupportedLanguage",
+    "value": "speech"
+   },
+   {
+    "key": "downArrow",
+    "want": "French  Cyrille  English  created this  unknown (not supported)  test:  English  Let's mention  Spanish  Noelia  English  and  Latin  Leonem  English  in the same sentence."
+   }
+  ]
+ },
+ {
+  "name": "ARIA roleDescription focus",
+  "test": "test_ariaRoleDescription_focus",
+  "html": "\n\t\t<button aria-roledescription=\"pizza\">Cheese</button><br />\n\t\t<button aria-roledescription=\"pizza\">Meat</button>\n\t\t",
+  "steps": [
+   {
+    "key": "tab",
+    "want": "Cheese  pizza"
+   },
+   {
+    "key": "NVDA+space",
+    "want": "Focus mode"
+   },
+   {
+    "key": "tab",
+    "want": "Meat  pizza"
+   }
+  ]
+ },
+ {
+  "name": "ARIA roleDescription inline browse mode",
+  "test": "test_ariaRoleDescription_inline_browseMode",
+  "html": "\n\t\t<p>Start\n\t\t<img aria-roledescription=\"drawing\" alt=\"Our logo\" src=\"https://www.nvaccess.org/images/logo.png\" />\n\t\tEnd</p>\n\t\t",
+  "steps": [
+   {
+    "key": "downArrow",
+    "want": "Start  Unlabeled graphic  Our logo. To get missing image descriptions, open the context menu.  End"
+   },
+   {
+    "key": "control+rightArrow",
+    "want": "Unlabeled graphic  Our"
+   },
+   {
+    "key": "control+rightArrow",
+    "want": "logo"
+   }
+  ]
+ },
+ {
+  "name": "ARIA roleDescription block browse mode",
+  "test": "test_ariaRoleDescription_block_browseMode",
+  "html": "\n\t\t<aside aria-roledescription=\"warning\">\n\t\t<p>Wet paint!</p>\n\t\t<p>Please be careful.</p>\n\t\t</aside>\n\t\t<p>End</p>\n\t\t",
+  "steps": [
+   {
+    "key": "downArrow",
+    "want": "warning  Wet paint!"
+   },
+   {
+    "key": "downArrow",
+    "want": "Please be careful."
+   },
+   {
+    "key": "downArrow",
+    "want": "out of warning  End"
+   }
+  ]
+ },
+ {
+  "name": "ARIA roleDescription inline content editable",
+  "test": "test_ariaRoleDescription_inline_contentEditable",
+  "html": "\n\t\t<div contenteditable=\"true\">\n\t\t<p>Top line</p>\n\t\t<p>Start\n\t\t<img aria-roledescription=\"drawing\" alt=\"Our logo\" src=\"https://www.nvaccess.org/images/logo.png\" />\n\t\tEnd</p>\n\t\t</div>\n\t\t",
+  "steps": [
+   {
+    "key": "NVDA+space",
+    "want": "Focus mode"
+   },
+   {
+    "key": "tab",
+    "want": "section  multi line  editable  Top line"
+   },
+   {
+    "key": "downArrow",
+    "want": "Start  Unlabeled graphic  Our logo. To get missing image descriptions, open the context menu.    End"
+   },
+   {
+    "key": "control+rightArrow",
+    "want": "Unlabeled graphic  Our logo. To get missing image descriptions, open the context menu.    out of Unlabeled graphic"
+   },
+   {
+    "key": "control+rightArrow",
+    "want": "End"
+   }
+  ]
+ },
+ {
+  "name": "ARIA roleDescription block content editable",
+  "test": "test_ariaRoleDescription_block_contentEditable",
+  "html": "\n\t\t<div contenteditable=\"true\">\n\t\t<p>Top line</p>\n\t\t<aside aria-roledescription=\"warning\">\n\t\t<p>Wet paint!</p>\n\t\t<p>Please be careful.</p>\n\t\t</aside>\n\t\t<p>End</p>\n\t\t</div>\n\t\t",
+  "steps": [
+   {
+    "key": "NVDA+space",
+    "want": "Focus mode"
+   },
+   {
+    "key": "tab",
+    "want": "section  multi line  editable  Top line"
+   },
+   {
+    "key": "downArrow",
+    "want": "warning  Wet paint!"
+   },
+   {
+    "key": "downArrow",
+    "want": "Please be careful."
+   },
+   {
+    "key": "downArrow",
+    "want": "out of warning  End"
+   }
+  ]
+ },
+ {
+  "name": "ARIA treegrid",
+  "test": "test_ariaTreeGrid_browseMode",
+  "html": "\n\t\t\t<iframe src=\"/content/patterns/treegrid/examples/treegrid-1.html\"></iframe>\n\t\t",
+  "steps": [
+   {
+    "key": "h",
+    "want": "frame  main landmark  Treegrid Email Inbox Example  heading  level 1"
+   },
+   {
+    "key": "tab",
+    "want": "Treegrid Pattern  link"
+   },
+   {
+    "key": "t",
+    "want": "Inbox  table  clickable  with 5 rows and 3 columns  Inbox"
+   },
+   {
+    "key": "downArrow",
+    "want": "row 1  column 1  Subject"
+   },
+   {
+    "key": "control+alt+downArrow",
+    "want": "expanded  level 1  row 2  Treegrids are awesome"
+   },
+   {
+    "key": "enter",
+    "want": "Focus mode\nInbox  table\nlevel 1  Treegrids are awesome Want to learn how to use them? aaron at thegoogle dot rocks  expanded  1 of 1"
+   }
+  ]
+ },
+ {
+  "name": "ARIA invalid spelling and grammar",
+  "test": "ARIAInvalid_spellingAndGrammar",
+  "html": "\n\t\t\t<p>Big <span aria-invalid=\"spelling\">caat</span> meos</p>\n\t\t\t<p>Small <span aria-invalid=\"grammar\">a dog</span> woofs</p>\n\t\t",
+  "steps": [
+   {
+    "key": "downArrow",
+    "want": "Big  spelling error  caat  meos"
+   },
+   {
+    "key": "downArrow",
+    "want": "Small  grammar error  a dog  woofs"
+   }
+  ]
+ },
+ {
+  "name": "aria-errormessage",
+  "test": "test_ariaErrorMessage",
+  "html": "\n\t\t<h2>Native valid</h2>\n\t\t<label for=\"i1\">Input 1</label>\n\t\t<input type=\"text\" autocomplete=\"off\" id=\"i1\" aria-errormessage=\"e1\" />\n\t\t<p id=\"e1\">Error 1</p>\n\n\t\t<h2>Native invalid</h2>\n\t\t<label for=\"i2\">Input 2</label>\n\t\t<input type=\"text\" autocomplete=\"off\"  id=\"i2\" pattern=\"a\" value=\"b\" aria-errormessage=\"e2\" />\n\t\t<p id=\"e2\">Error 2</p>\n\n\t\t<h2>ARIA valid</h2>\n\t\t<label id=\"l3\">Input 3</label>\n\t\t<div contenteditable role=\"textbox\" aria-multiline=\"false\" aria-labelledby=\"l3\" aria-errormessage=\"e3\"\n\t\t     aria-invalid=\"false\"></div>\n\t\t<p id=\"e3\">Error 3</p>\n\n\t\t<h2>ARIA valid</h2>\n\t\t<label id=\"l4\">Input 4</label>\n\t\t<div contenteditable role=\"textbox\" aria-multiline=\"false\" aria-labelledby=\"l4\" aria-errormessage=\"e4\"\n\t\t     aria-invalid=\"true\"></div>\n\t\t<p id=\"e4\">Error 4</p>\n\t",
+  "steps": [
+   {
+    "key": "NVDA+space",
+    "want": "Focus mode"
+   },
+   {
+    "key": "tab",
+    "want": "Input 1  edit  blank"
+   },
+   {
+    "key": "tab",
+    "want": "Input 2  edit  invalid entry  Error 2  selected b"
+   },
+   {
+    "key": "tab",
+    "want": "Input 3  edit  blank"
+   },
+   {
+    "key": "tab",
+    "want": "Input 4  edit  invalid entry  Error 4  blank"
+   },
+   {
+    "key": "NVDA+space",
+    "want": "Browse mode"
+   },
+   {
+    "key": "control+home"
+   },
+   {
+    "key": "e",
+    "want": "Input 1  edit"
+   },
+   {
+    "key": "e",
+    "want": "Input 2  edit  invalid entry  Error 2  b"
+   },
+   {
+    "key": "e",
+    "want": "Input 3  edit"
+   },
+   {
+    "key": "e",
+    "want": "Input 4  edit  invalid entry  Error 4"
+   }
+  ]
+ },
+ {
+  "name": "ARIA checkbox",
+  "test": "test_ariaCheckbox_browseMode",
+  "html": "\n\t\t\t<iframe src=\"/content/patterns/checkbox/examples/checkbox.html\"></iframe>\n\t\t",
+  "steps": [
+   {
+    "key": "h",
+    "want": "frame  main landmark  Checkbox Example (Two State)  heading  level 1"
+   },
+   {
+    "key": "x",
+    "want": "Sandwich Condiments  grouping  list  with 4 items  Lettuce  check box  not checked"
+   }
+  ]
+ },
+ {
+  "name": "ARIA switch role",
+  "test": "test_ARIASwitchRole",
+  "html": "\n\t\t\t<iframe src=\"/content/patterns/switch/examples/switch.html\"></iframe>\n\t\t",
+  "steps": [
+   {
+    "key": "2"
+   },
+   {
+    "key": "2",
+    "want": "Example  heading  level 2"
+   },
+   {
+    "key": "tab",
+    "want": "Notifications  switch  off"
+   },
+   {
+    "key": "numpad8",
+    "want": "switch  off  Notifications"
+   },
+   {
+    "key": "NVDA+tab",
+    "want": "Notifications  switch  focused  off"
+   },
+   {
+    "key": "space",
+    "want": "on"
+   },
+   {
+    "key": "numpad8",
+    "want": "switch  on  Notifications"
+   },
+   {
+    "key": "NVDA+tab",
+    "want": "Notifications  switch  focused  on"
+   },
+   {
+    "key": "space",
+    "want": "off"
+   },
+   {
+    "key": "numpad8",
+    "want": "switch  off  Notifications"
+   },
+   {
+    "key": "NVDA+tab",
+    "want": "Notifications  switch  focused  off"
+   }
+  ]
+ },
+ {
+  "name": "Marked Browse mode",
+  "test": "test_mark_browse",
+  "html": "\n\t\t<div>\n\t\t\t<p>The word <mark>Kangaroo</mark> is important.</p>\n\t\t</div>\n\t\t",
+  "steps": [
+   {
+    "key": "downArrow",
+    "want": "The word  highlighted  Kangaroo  out of highlighted  is important."
+   },
+   {
+    "key": "numpad6",
+    "want": "word"
+   },
+   {
+    "key": "numpad6",
+    "want": "highlighted  Kangaroo  out of highlighted"
+   }
+  ]
+ },
+ {
+  "name": "Marked Focus mode",
+  "test": "test_mark_focus",
+  "html": "\n\t\t<div>\n\t\t\t<p>The word <mark><a href=\"#\">Kangaroo</a></mark> is important.</p>\n\t\t</div>\n\t\t",
+  "steps": [
+   {
+    "key": "NVDA+space",
+    "want": "Focus mode"
+   },
+   {
+    "key": "tab",
+    "want": "highlighted\nKangaroo  link"
+   }
+  ]
+ },
+ {
+  "name": "checkbox labelled by inner element",
+  "test": "checkbox_labelled_by_inner_element",
+  "html": "\n\t\t\t<div tabindex=\"0\" role=\"checkbox\" aria-labelledby=\"inner-label\">\n\t\t\t\t<div style=\"display:inline\" id=\"inner-label\">\n\t\t\t\t\tSimulate evil cat\n\t\t\t\t</div>\n\t\t\t</div>\n\t\t",
+  "steps": [
+   {
+    "key": "tab",
+    "want": "Simulate evil cat  check box  not checked"
+   }
+  ]
+ },
+ {
+  "name": "i12147",
+  "test": "test_i12147",
+  "html": "\n\t\t\t<div>\n\t\t\t  <button id='trigger0'>trigger 0</button>\n\t\t\t  <h4 id='target0' tabindex='-1'>target 0</h4>\n\t\t\t</div>\n\t\t\t<script>\n\t\t\t\tlet trigger0 = document.querySelector('#trigger0');\n\t\t\t\ttrigger0.addEventListener('click', e => {\n\t\t\t\t  let focusTarget = document.querySelector('#target0');\n\t\t\t\t  trigger0.remove();\n\t\t\t\t  focusTarget.focus();\n\t\t\t\t})\n\t\t\t</script>\n\t\t",
+  "steps": [
+   {
+    "key": "tab",
+    "want": "trigger 0  button"
+   },
+   {
+    "key": "enter",
+    "want": "target 0  heading  level 4"
+   }
+  ]
+ },
+ {
+  "name": "Prevent Duplicate Speech From Description while in Focus mode",
+  "test": "preventDuplicateSpeechFromDescription_focus",
+  "html": "\n\t\t<a href=\"#\" title=\"apple\" style=\"display:block\">apple</a>\n\t\t<a href=\"#\" title=\"banana\" aria-label=\"banana\" style=\"display:block\">contents</a>\n\t\t",
+  "steps": [
+   {
+    "config": "presentation.reportObjectDescriptions",
+    "value": true
+   },
+   {
+    "key": "NVDA+space",
+    "want": "Focus mode"
+   },
+   {
+    "key": "tab",
+    "want": "apple  link"
+   },
+   {
+    "key": "tab",
+    "want": "banana  link"
+   }
+  ]
+ },
+ {
+  "name": "Prevent Duplicate Speech From Description while in Browse mode with tab nav",
+  "test": "test_preventDuplicateSpeechFromDescription_browse_tab",
+  "html": "\n\t\t<a href=\"#\" title=\"apple\" style=\"display:block\">apple</a>\n\t\t<a href=\"#\" title=\"banana\" aria-label=\"banana\" style=\"display:block\">contents</a>\n\t\t",
+  "steps": [
+   {
+    "config": "presentation.reportObjectDescriptions",
+    "value": true
+   },
+   {
+    "key": "tab",
+    "want": "apple  link"
+   },
+   {
+    "key": "tab",
+    "want": "banana  link"
+   }
+  ]
+ },
+ {
+  "name": "Only report description in focus mode due to reportObjectDescriptions",
+  "test": "test_ensureNoBrowseModeDescription",
+  "html": "<button>something for focus</button><a href=\"#\" style=\"display:block\" title=\"Cat\">Apple</a>\n<a href=\"#\" style=\"display:block\" title=\"Fish\">Banana</a>",
+  "steps": [
+   {
+    "config": "braille.showMessages",
+    "value": 0
+   },
+   {
+    "key": "tab",
+    "contains": [
+     "something for focus"
+    ]
+   },
+   {
+    "config": "presentation.reportObjectDescriptions",
+    "value": true
+   },
+   {
+    "key": "downArrow",
+    "want": "link  Apple"
+   },
+   {
+    "key": "upArrow",
+    "contains": [
+     "something for focus"
+    ]
+   },
+   {
+    "config": "presentation.reportObjectDescriptions",
+    "value": false
+   },
+   {
+    "key": "downArrow",
+    "want": "link  Apple"
+   },
+   {
+    "key": "upArrow",
+    "contains": [
+     "something for focus"
+    ]
+   },
+   {
+    "config": "presentation.reportObjectDescriptions",
+    "value": true
+   },
+   {
+    "key": "nvda+space",
+    "want": "Focus mode"
+   },
+   {
+    "key": "tab",
+    "want": "Apple  link  Cat"
+   },
+   {
+    "config": "presentation.reportObjectDescriptions",
+    "value": false
+   },
+   {
+    "key": "tab",
+    "want": "Banana  link"
+   }
+  ]
+ },
+ {
+  "name": "Quick Nav reports target first",
+  "test": "test_quickNavTargetReporting",
+  "html": "\n\t\t<div\n\t\t\taria-describedby=\"descId\"\n\t\t\taria-labelledby=\"labelId\"\n\t\t\trole=\"article\"\n\t\t>\n\t\t\t<h1>Quick Nav Target</h1>\n\t\t\t<div id=\"labelId\">\n\t\t\t\t\t<div>Some name.</div>\n\t\t\t</div>\n\t\t\t<div id=\"descId\">\n\t\t\t\t\t<span>A bunch of text.</span>\n\t\t\t</div>\n\t\t</div>\n\t\t",
+  "steps": [
+   {
+    "config": "documentFormatting.reportArticles",
+    "value": false
+   },
+   {
+    "key": "h",
+    "want": "Quick Nav Target  heading  level 1"
+   },
+   {
+    "key": "control+home",
+    "want": "Before Test Case Marker"
+   },
+   {
+    "config": "documentFormatting.reportArticles",
+    "value": true
+   },
+   {
+    "key": "h",
+    "want": "Quick Nav Target  heading  level 1  article  A bunch of text."
+   }
+  ]
+ },
+ {
+  "name": "Focus reports target first",
+  "test": "test_focusTargetReporting",
+  "html": "\n\t\t<a href=\"#\">before Target</a>\n\t\t<div\n\t\t\taria-describedby=\"descId\"\n\t\t\taria-labelledby=\"labelId\"\n\t\t\trole=\"article\"\n\t\t>\n\t\t\t<a href=\"#\">Focus Target</a>\n\t\t\t<div id=\"labelId\">\n\t\t\t\t\t<div>Some name.</div>\n\t\t\t</div>\n\t\t\t<div id=\"descId\">\n\t\t\t\t\t<span>A bunch of text.</span>\n\t\t\t</div>\n\t\t</div>\n\t\t",
+  "steps": [
+   {
+    "config": "documentFormatting.reportArticles",
+    "value": false
+   },
+   {
+    "key": "tab",
+    "want": "before Target  link"
+   },
+   {
+    "key": "tab",
+    "want": "Focus Target  link"
+   },
+   {
+    "key": "shift+tab",
+    "want": "before Target  link"
+   },
+   {
+    "config": "documentFormatting.reportArticles",
+    "value": true
+   },
+   {
+    "key": "tab",
+    "want": "Focus Target  link  article  A bunch of text."
+   },
+   {
+    "key": "shift+tab",
+    "want": "before Target  link"
+   },
+   {
+    "key": "NVDA+space",
+    "want": "Focus mode"
+   },
+   {
+    "config": "documentFormatting.reportArticles",
+    "value": false
+   },
+   {
+    "key": "tab",
+    "want": "Some name.  article  A bunch of text.\nFocus Target  link"
+   },
+   {
+    "key": "shift+tab",
+    "want": "before Target  link"
+   },
+   {
+    "config": "documentFormatting.reportArticles",
+    "value": true
+   },
+   {
+    "key": "tab",
+    "want": "Some name.  article  A bunch of text.\nFocus Target  link"
+   }
+  ]
+ },
+ {
+  "name": "textParagraphNavigation",
+  "test": "test_textParagraphNavigation",
+  "html": "\n\t\t<!-- First a bunch of paragraphs that don't match text regex -->\n\t\t<p>Header</p>\n\t\t<p>Liberal MP: 1904–1908</p>\n\t\t<p>.</p>\n\t\t<p>…</p>\n\t\t<p>5.</p>\n\t\t<p>test....</p>\n\t\t<p>a.b</p>\n\t\t<p></p>\n\t\t<!-- Now a bunch of matching paragraphs -->\n\t\t<p>Hello, world!</p>\n\t\t<p>He replied, \"That's wonderful.\"</p>\n\t\t<p>He replied, \"That's wonderful\".</p>\n\t\t<p>He replied, \"That's wonderful.\"[4]</p>\n\t\t<p>Предложение по-русски.</p>\n\t\t<p>我不会说中文！</p>\n\t\t<p>Bye-bye, world!</p>\n\t",
+  "steps": [
+   {
+    "key": "p",
+    "want": "Hello, world!"
+   },
+   {
+    "key": "p",
+    "want": "He replied,  That's wonderful."
+   },
+   {
+    "key": "p",
+    "want": "He replied,  That's wonderful ."
+   },
+   {
+    "key": "p",
+    "want": "He replied,  That's wonderful.  4"
+   },
+   {
+    "key": "p",
+    "want": "Предложение по-русски."
+   },
+   {
+    "key": "p",
+    "want": "我不会说中文"
+   },
+   {
+    "key": "p",
+    "want": "Bye-bye, world!"
+   },
+   {
+    "key": "p",
+    "want": "no next text paragraph"
+   },
+   {
+    "key": "shift+p",
+    "want": "我不会说中文"
+   },
+   {
+    "key": "shift+p",
+    "want": "Предложение по-русски."
+   },
+   {
+    "key": "shift+p",
+    "want": "He replied,  That's wonderful.  4"
+   },
+   {
+    "key": "shift+p",
+    "want": "He replied,  That's wonderful ."
+   },
+   {
+    "key": "shift+p",
+    "want": "He replied,  That's wonderful."
+   },
+   {
+    "key": "shift+p",
+    "want": "Hello, world!"
+   },
+   {
+    "key": "shift+p",
+    "want": "no previous text paragraph"
+   }
+  ]
+ },
+ {
+  "name": "styleNav",
+  "test": "test_styleNav",
+  "html": "\n\t\t<p>Hello world!</p>\n\t\t<p>This text is <b>bold</b></p>\n\t\t<p>Second line is <font size=\"15pt\">large</font></p>\n\t\t<p>Third line is <mark>highlighted</mark></p>\n\t\t<p>Fourth line is <b>bold again</b></p>\n\t\t<p>End of document.</p>\n\t",
+  "steps": [
+   {
+    "gesture": "s",
+    "script": "nextSameStyle"
+   },
+   {
+    "gesture": "shift+s",
+    "script": "previousSameStyle"
+   },
+   {
+    "gesture": "d",
+    "script": "nextDifferentStyle"
+   },
+   {
+    "gesture": "shift+d",
+    "script": "previousDifferentStyle"
+   },
+   {
+    "key": "shift+d",
+    "want": "No previous different style text"
+   },
+   {
+    "key": "s",
+    "want": "Second line is"
+   },
+   {
+    "key": "shift+d",
+    "want": "bold"
+   },
+   {
+    "key": "s",
+    "want": "bold again"
+   },
+   {
+    "key": "s",
+    "want": "No next same style text"
+   },
+   {
+    "key": "d",
+    "want": "End of document.  After Test Case Marker"
+   },
+   {
+    "key": "d",
+    "want": "No next different style text"
+   },
+   {
+    "key": "shift+s",
+    "want": "Fourth line is"
+   },
+   {
+    "key": "shift+s",
+    "want": "Third line is"
+   },
+   {
+    "key": "shift+s",
+    "want": "Second line is"
+   },
+   {
+    "key": "d",
+    "want": "large"
+   },
+   {
+    "key": "shift+s",
+    "want": "No previous same style text"
+   },
+   {
+    "key": "s",
+    "want": "No next same style text"
+   },
+   {
+    "key": "d",
+    "want": "Third line is"
+   },
+   {
+    "key": "d",
+    "want": "highlighted  highlighted"
+   },
+   {
+    "key": "shift+s",
+    "want": "No previous same style text"
+   },
+   {
+    "key": "s",
+    "want": "No next same style text"
+   }
+  ]
+ },
+ {
+  "name": "Clickable navigation",
+  "test": "test_clickableNavigation",
+  "html": "\n\t\t<p>Before the custom controls</p>\n\t\t<button>Semantic button</button>\n\t\t<div tabindex=\"0\" onclick=\"void(0)\">First custom control</div>\n\t\t<p>Between the custom controls</p>\n\t\t<div tabindex=\"0\" onclick=\"void(0)\">Second custom control</div>\n\t\t<p>After the custom controls</p>\n\t",
+  "steps": [
+   {
+    "gesture": "z",
+    "script": "nextClickable"
+   },
+   {
+    "gesture": "shift+z",
+    "script": "previousClickable"
+   },
+   {
+    "config": "documentFormatting.reportClickable",
+    "value": false
+   },
+   {
+    "key": "z",
+    "want": "First custom control"
+   },
+   {
+    "key": "z",
+    "want": "Second custom control"
+   },
+   {
+    "key": "z",
+    "want": "no next clickable element"
+   },
+   {
+    "key": "shift+z",
+    "want": "First custom control"
+   },
+   {
+    "key": "shift+z",
+    "want": "no previous clickable element"
+   }
+  ]
+ },
+ {
+  "name": "Native selection mode focus mode caret movement",
+  "test": "test_nativeSelectionMode_focusModeCaretMovement",
+  "html": "\n\t\t\t<div contenteditable=\"true\">\n\t\t\t\t<p>before</p>\n\t\t\t\t<ul>\n\t\t\t\t\t<li>frogs</li>\n\t\t\t\t\t<li>birds</li>\n\t\t\t\t</ul>\n\t\t\t\t<p>after</p>\n\t\t\t</div>\n\t\t",
+  "steps": [
+   {
+    "key": "NVDA+shift+f10",
+    "want": "Native app selection mode enabled"
+   },
+   {
+    "key": "NVDA+space",
+    "want": "Focus mode"
+   },
+   {
+    "key": "tab",
+    "want": "section  multi line  editable  before"
+   },
+   {
+    "key": "downArrow",
+    "want": "list  bullet  frogs"
+   },
+   {
+    "key": "downArrow",
+    "want": "bullet  birds"
+   },
+   {
+    "key": "downArrow",
+    "want": "out of list  after"
+   }
+  ]
+ },
+ {
+  "name": "Report link destination plain link",
+  "test": "test_reportLinkDestination_plainLink",
+  "html": "<p><a href=\"https://example.com/plain\">Plain link</a></p>",
+  "steps": [
+   {
+    "key": "downArrow",
+    "contains": [
+     "Plain link"
+    ]
+   },
+   {
+    "key": "NVDA+k",
+    "want": "https: slash  slash example dot com slash plain"
+   }
+  ]
+ },
+ {
+  "name": "Report link destination nested strong",
+  "test": "test_reportLinkDestination_nestedStrong",
+  "html": "<p><a href=\"https://example.com/strong\"><strong>Bold link text</strong></a></p>",
+  "steps": [
+   {
+    "key": "downArrow",
+    "contains": [
+     "Bold link text"
+    ]
+   },
+   {
+    "key": "NVDA+k",
+    "want": "https: slash  slash example dot com slash strong"
+   }
+  ]
+ },
+ {
+  "name": "Report link destination nested em",
+  "test": "test_reportLinkDestination_nestedEm",
+  "html": "<p><a href=\"https://example.com/em\"><em>Italic link text</em></a></p>",
+  "steps": [
+   {
+    "key": "downArrow",
+    "contains": [
+     "Italic link text"
+    ]
+   },
+   {
+    "key": "NVDA+k",
+    "want": "https: slash  slash example dot com slash em"
+   }
+  ]
+ },
+ {
+  "name": "Report link destination deeply nested",
+  "test": "test_reportLinkDestination_deeplyNested",
+  "html": "<p><a href=\"https://example.com/nested\"><strong><em><span>Deeply nested</span></em></strong></a></p>",
+  "steps": [
+   {
+    "key": "downArrow",
+    "contains": [
+     "Deeply nested"
+    ]
+   },
+   {
+    "key": "NVDA+k",
+    "want": "https: slash  slash example dot com slash nested"
+   }
+  ]
+ },
+ {
+  "name": "Report link destination image link",
+  "test": "test_reportLinkDestination_imageLink",
+  "html": "<p><a href=\"https://example.com/image\"><img src=\"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7\" alt=\"Test image\"></a></p>",
+  "steps": [
+   {
+    "key": "downArrow",
+    "contains": [
+     "Test image"
+    ]
+   },
+   {
+    "key": "NVDA+k",
+    "want": "https: slash  slash example dot com slash image"
+   }
+  ]
+ },
+ {
+  "name": "Report link destination not a link",
+  "test": "test_reportLinkDestination_notALink",
+  "html": "<p><strong>Not a link</strong></p>",
+  "steps": [
+   {
+    "key": "downArrow",
+    "contains": [
+     "Not a link"
+    ]
+   },
+   {
+    "key": "NVDA+k",
+    "want": "Not a link."
+   }
+  ]
+ }
+]

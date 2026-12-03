@@ -418,3 +418,18 @@ func (n *Node) Contains(d *Node) bool {
 	}
 	return false
 }
+
+// Locate finds the buffer offset of a position in a text node.
+func (b *Buffer) Locate(source ax.ID, offset int) int {
+	found := -1
+	b.each(0, b.Len(), func(n *Node, _, _ int) {
+		if n.Source != source || source == 0 {
+			return
+		}
+		start, end := n.Range()
+		if at := start + offset - n.SourceOffset; found < 0 || at >= start {
+			found = max(start, min(at, end))
+		}
+	})
+	return max(found, 0)
+}

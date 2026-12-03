@@ -163,20 +163,6 @@ func (p *Page) Type(ctx context.Context, text string) error {
 	return nil
 }
 
-// Caret is the insertion point and selection in the focused editable element.
-type Caret struct {
-	// Field is set for <input> and <textarea>: Text is its value and the offsets
-	// are in UTF-16 units within it.
-	Field      bool   `json:"field"`
-	Text       string `json:"text"`
-	Start, End int
-	// Node and Offset locate the caret inside rich text (contenteditable).
-	Node   ax.ID `json:"-"`
-	Offset int   `json:"-"`
-	// Selected is the selected text.
-	Selected string `json:"selected"`
-}
-
 type caretJS struct {
 	Field    bool   `json:"field"`
 	Text     string `json:"text"`
@@ -214,12 +200,12 @@ const caretNodeFn = `function() {
 }`
 
 // Caret reads the caret in the given (focused) element.
-func (p *Page) Caret(ctx context.Context, id ax.ID) (*Caret, error) {
+func (p *Page) Caret(ctx context.Context, id ax.ID) (*ax.Caret, error) {
 	js, err := callOn[caretJS](ctx, p, id, caretFn)
 	if err != nil {
 		return nil, err
 	}
-	out := &Caret{Field: js.Field, Text: js.Text, Start: js.Start, End: js.End, Offset: js.Offset, Selected: js.Selected}
+	out := &ax.Caret{Field: js.Field, Text: js.Text, Start: js.Start, End: js.End, Offset: js.Offset, Selected: js.Selected}
 	if js.Field {
 		return out, nil
 	}

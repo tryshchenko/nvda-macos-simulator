@@ -252,3 +252,17 @@ func truncate(s string, n int) string {
 	}
 	return string(r[:n]) + "…"
 }
+
+// Caret is the insertion point and selection in the focused editable element.
+type Caret struct {
+	// Field is set for <input> and <textarea>: Text is its value and the offsets
+	// are in UTF-16 units within it.
+	Field      bool   `json:"field"`
+	Text       string `json:"text"`
+	Start, End int
+	// Node and Offset locate the caret inside rich text (contenteditable).
+	Node   ID  `json:"-"`
+	Offset int `json:"-"`
+	// Selected is the selected text.
+	Selected string `json:"selected"`
+}
