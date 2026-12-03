@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head><title>Order form</title>
+<style>:focus-visible { outline: 3px solid #005fcc; outline-offset: 2px } dialog { max-width: 260px } img { max-width: 100% }</style></head>
+<body>
+<header><nav aria-label="Main"><a href="#form">Order</a> <a href="#prices">Prices</a></nav></header>
+<main>
+<h1>Order tea</h1>
+<img alt="A cup of tea" width="20" height="20" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+<form id="form" novalidate onsubmit="return check(event)">
+  <p><label for="name">Name</label> <input id="name" required autocomplete="name"></p>
+  <p id="error" role="alert"></p>
+  <p><label><input type="checkbox"> Gift wrap</label></p>
+  <p><label for="size">Size</label> <select id="size"><option>Small<option>Large</select></p>
+  <button id="send">Send order</button>
+</form>
+<div id="status" role="status"></div>
+<button id="open" type="button" aria-haspopup="dialog" onclick="d.showModal()">Delivery details</button>
+<dialog id="d" aria-labelledby="dt"><h2 id="dt">Delivery</h2><p>Two days.</p><button id="close" onclick="d.close()">Close</button></dialog>
+<h2 id="prices">Prices</h2>
+<table><caption>Prices per box</caption><tr><th scope="col">Tea</th><th scope="col">Price</th></tr><tr><th scope="row">Green</th><td>4</td></tr></table>
+<button id="add" type="button" onclick="setTimeout(() => document.getElementById('status').textContent = 'Added to basket', 150)">Add to basket</button>
+</main>
+<script>
+const d = document.getElementById('d');
+function check(e) {
+  e.preventDefault();
+  const n = document.getElementById('name');
+  const bad = !n.value;
+  n.setAttribute('aria-invalid', bad);
+  n.setAttribute('aria-describedby', 'error');
+  document.getElementById('error').textContent = bad ? 'Enter your name' : '';
+  return false;
+}
+</script>
+</body></html>

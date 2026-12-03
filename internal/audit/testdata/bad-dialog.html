@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="en"><head><title>Dialog</title></head><body><main><h1>Dialog</h1>
+<button id="open">Open</button> <a href="/behind">Behind</a>
+<div id="d" role="dialog" aria-modal="true" hidden><p>Are you sure?</p><button>Yes</button></div>
+<script>document.getElementById('open').onclick = () => { document.getElementById('d').hidden = false; };</script>
+</main></body></html>

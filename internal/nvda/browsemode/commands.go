@@ -573,3 +573,8 @@ func (r *Reader) fieldText(ctx context.Context, f *ia2.Accessible, o speech.Obje
 	}
 	return out
 }
+
+// SendKey passes a key straight to the page, whatever the mode, and announces the
+// result. Keyboard audits use it: NVDA's own commands can move focus or click on the
+// user's behalf, which would hide keyboard problems.
+func (r *Reader) SendKey(ctx context.Context, gesture string) error { return r.send(ctx, gesture) }

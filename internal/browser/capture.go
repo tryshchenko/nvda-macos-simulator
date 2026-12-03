@@ -277,8 +277,13 @@ func (b *builder) buildDOM(tgt target.ID, snap domsnapshot.CaptureSnapshotResult
 			if i < len(n.BackendNodeID) {
 				e.ID = b.id(tgt, n.BackendNodeID[i])
 			}
-			if i < len(n.NodeType) && n.NodeType[i] == 3 {
-				e.Text = str(int64(n.NodeValue[i]))
+			if i < len(n.NodeType) {
+				switch n.NodeType[i] {
+				case 3:
+					e.Text = str(int64(n.NodeValue[i]))
+				case 10:
+					e.Tag = "#doctype" // otherwise it is called "html" too
+				}
 			}
 			if i < len(n.Attributes) {
 				at := n.Attributes[i]

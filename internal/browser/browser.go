@@ -364,6 +364,12 @@ func (p *Page) SetFocus(ctx context.Context, id ax.ID) error {
 	return staleIfGone(id, err)
 }
 
+// Blur removes focus from the focused element.
+func (p *Page) Blur(ctx context.Context) error {
+	_, err := Eval[bool](ctx, p, "(document.activeElement && document.activeElement.blur(), true)")
+	return err
+}
+
 // DoAction performs the node's default action, as a screen reader does through
 // IAccessibleAction::doAction. It bypasses the keyboard, so keyboard audits must not use it.
 func (p *Page) DoAction(ctx context.Context, id ax.ID) error {

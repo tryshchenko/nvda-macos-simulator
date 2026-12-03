@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><title>Loop</title></head><body><main><h1>Loop</h1>
+<button id="a">One</button><button id="b">Two</button><button id="c">Three</button>
+<script>document.getElementById('b').addEventListener('keydown', e => {
+  if (e.key === 'Tab') { e.preventDefault(); document.getElementById('a').focus(); }
+});</script>
+</main></body></html>
