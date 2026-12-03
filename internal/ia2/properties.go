@@ -263,7 +263,9 @@ func actions(a *Accessible) []string {
 		return []string{"open"}
 	case cr == CRButton || cr == CRToggleButton || cr == CRDisclosureTriangle || cr == CRDisclosureTriangleGrouped || cr == CRMenuItem:
 		return []string{"press"}
-	case a.Node.DOM != nil && a.Node.DOM.Clickable && !isText(cr) && cr != CRRootWebArea:
+	// DevTools calls everything editable clickable, so a real click handler inside an
+	// editable cannot be told apart and is not reported.
+	case a.Node.DOM != nil && a.Node.DOM.Clickable && a.Node.Prop("editable") == "" && !isEditableRoot(a.Node) && !isText(cr) && cr != CRRootWebArea:
 		return []string{"click"}
 	}
 	return nil

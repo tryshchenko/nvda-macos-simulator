@@ -48,6 +48,7 @@ type Reader struct {
 	// field speaks text inside the focused editable, which NVDA tracks separately.
 	field      *speech.Speaker
 	fieldOwner ax.ID
+	skipSpace  bool
 
 	tree *ia2.Tree
 	docs map[ax.ID]*document
@@ -172,9 +173,14 @@ func (r *Reader) Refresh(ctx context.Context) error {
 		r.cur = r.document(r.documentRoot(focus))
 	}
 	if focus.ID != r.focus {
+		activated := r.cur.pendingFocus == focus.ID
 		r.gainFocus(ctx, focus, old)
+		if activated {
+			r.ancestorChanges(focus, old)
+		}
 	} else {
 		r.focusChanges(focus)
+		r.ancestorChanges(focus, old)
 	}
 	r.liveRegions(old)
 	return nil
@@ -430,6 +436,23 @@ func (r *Reader) focusChanges(a *ia2.Accessible) {
 		r.say("speech", r.speaker.Changes(o, r.spoken))
 	}
 	r.spoken = now
+}
+
+// ancestorChanges announces state changes of the containers around the focus, such as
+// a column header sorted by the button inside it.
+func (r *Reader) ancestorChanges(a *ia2.Accessible, old *ia2.Tree) {
+	for p := a.Parent; p != nil; p = p.Parent {
+		was := old.ByID[p.ID]
+		if was == nil {
+			continue
+		}
+		o, b := r.object(p), r.object(was)
+		if o.States != b.States {
+			now := o.Cache()
+			now.States = b.States
+			r.say("speech", r.speaker.Changes(o, now))
+		}
+	}
 }
 
 func (r *Reader) reportMode() {

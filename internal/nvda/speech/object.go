@@ -20,6 +20,7 @@ type Object struct {
 func NewObject(a *ia2.Accessible, docURL string) Object {
 	f := textinfo.Normalize(a, docURL)
 	f.Name = a.Name
+	f.States = f.States.Without(ct.StateClickable) // only buffer fields have it
 	if strings.Contains(a.Attrs["xml-roles"], "gridcell") {
 		f.States = f.States.With(ct.StateFocusable)
 	}

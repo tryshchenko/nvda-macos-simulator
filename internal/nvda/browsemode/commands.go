@@ -316,6 +316,10 @@ func (r *Reader) tab(ctx context.Context, gesture string, next bool) error {
 
 func (r *Reader) command(ctx context.Context, g string) error {
 	d := r.cur
+	if t, ok := tableReads[g]; ok {
+		r.tableRead(ctx, t)
+		return nil
+	}
 	switch g {
 	case "nvda+space":
 		r.ToggleMode(ctx)
@@ -340,7 +344,7 @@ func (r *Reader) command(ctx context.Context, g string) error {
 	case "nvda+k":
 		r.linkDestination()
 	case "nvda+d":
-		r.details()
+		r.details(ctx)
 	default:
 		return fmt.Errorf("unsupported NVDA command %q", g)
 	}
@@ -386,16 +390,31 @@ func (r *Reader) linkDestination() {
 	r.message("Not a link.")
 }
 
-func (r *Reader) details() {
-	for n := r.cur.buf.ControlAt(r.cur.caret); n != nil; n = n.Parent() {
-		if a := n.Accessible(); len(a.Details) > 0 {
-			for _, t := range a.Details {
-				r.message(strings.Join(strings.Fields(textinfo.TextFrom(t)), " "))
+// details reads what aria-details of the object at the caret or focus points to.
+func (r *Reader) details(ctx context.Context) {
+	a := r.Focus()
+	if !r.FocusMode() {
+		if n := r.cur.buf.ControlAt(r.cur.caret); n != nil {
+			a = n.Accessible()
+		}
+	} else if a != nil && a.Is2(ia2.State2Editable) {
+		if c, err := r.host.Caret(ctx, a.ID); err == nil && !c.Field {
+			buf, at, _ := r.richText(a, c)
+			for r.wordEnd(buf, at) {
+				at++
 			}
-			return
+			if n := buf.ControlAt(at); n != nil && n.Field.ID != a.ID {
+				a = r.tree.ByID[n.Field.ID]
+			}
 		}
 	}
-	r.message("No additional details")
+	if a == nil || len(a.Details) == 0 {
+		r.message("No additional details")
+		return
+	}
+	for _, t := range a.Details {
+		r.message(strings.Join(strings.Fields(textinfo.TextFrom(t)), " "))
+	}
 }
 
 // --- focus mode text ---------------------------------------------------------------
@@ -418,6 +437,10 @@ func (r *Reader) sendInFocusMode(ctx context.Context, gesture, g string) error {
 	if !moves || f == nil || was == nil || f.ID != before || !r.object(f).HasNavigableText() || f.ID == r.cur.root {
 		return nil
 	}
+	// Windows moves to the start of the next word, other platforms to the end of this
+	// one. Read the next word either way, as a Windows user would hear it.
+	r.skipSpace = g == "control+rightarrow"
+	defer func() { r.skipSpace = false }()
 	return r.speakCaret(ctx, f, unit)
 }
 
@@ -429,7 +452,11 @@ func (r *Reader) speakCaret(ctx context.Context, f *ia2.Accessible, unit speech.
 	}
 	if c.Field {
 		t := []rune(c.Text)
-		s, e := plainUnit(t, min(c.Start, len(t)), unit)
+		at := min(c.Start, len(t))
+		for r.skipSpace && at < len(t) && unicode.IsSpace(t[at]) {
+			at++
+		}
+		s, e := plainUnit(t, at, unit)
 		text := strings.TrimRight(string(t[s:e]), "\r\n")
 		switch {
 		case text == "" || unit != speech.UnitCharacter && speech.IsBlank(text):
@@ -440,10 +467,16 @@ func (r *Reader) speakCaret(ctx context.Context, f *ia2.Accessible, unit speech.
 		r.say("speech", []string{text})
 		return nil
 	}
-	buf, at := r.richText(f, c)
-	if at >= buf.Len() {
+	buf, at, lineEnd := r.richText(f, c)
+	for r.skipSpace && r.wordEnd(buf, at) {
+		at++
+	}
+	if at >= buf.Len() && unit != speech.UnitLine || lineEnd && unit == speech.UnitCharacter {
 		r.say("speech", []string{"blank"})
 		return nil
+	}
+	if lineEnd {
+		at--
 	}
 	s, e := at, at+1
 	switch unit {
@@ -479,9 +512,22 @@ func plainUnit(t []rune, at int, unit speech.Unit) (int, int) {
 
 // richText renders a contenteditable and locates the caret in it. CDP does not expose
 // IAccessibleText caret offsets, so the DOM selection is mapped onto the rendering.
-func (r *Reader) richText(f *ia2.Accessible, c *ax.Caret) (*vbuf.Buffer, int) {
-	buf := vbuf.Render(f, r.url())
-	return buf, buf.Locate(c.Node, c.Offset)
+//
+// lineEnd is set when the caret is after the last character of a line.
+func (r *Reader) richText(f *ia2.Accessible, c *ax.Caret) (buf *vbuf.Buffer, at int, lineEnd bool) {
+	buf = vbuf.RenderEditable(f, r.url())
+	at = buf.Locate(c.Node, c.Offset)
+	if at > 0 && c.Offset > 0 {
+		_, e := buf.Line(at-1, 0, true)
+		lineEnd = e == at
+	}
+	return buf, at, lineEnd
+}
+
+// wordEnd reports whether the caret is between a word and the space after it, where
+// word movement stops on macOS and Linux but not on Windows.
+func (r *Reader) wordEnd(b *vbuf.Buffer, at int) bool {
+	return at < b.Len() && b.Slice(at, at+1) != "\n" && speech.IsBlank(b.Slice(at, at+1))
 }
 
 // withoutRoot drops the editable itself, which focus has already announced.
@@ -514,7 +560,10 @@ func (r *Reader) fieldText(ctx context.Context, f *ia2.Accessible, o speech.Obje
 			return append(out, line)
 		}
 	}
-	buf, at := r.richText(f, c)
+	buf, at, lineEnd := r.richText(f, c)
+	if lineEnd {
+		at--
+	}
 	if buf.Len() == 0 || strings.TrimSpace(buf.Slice(0, buf.Len())) == "" {
 		return append(out, "blank")
 	}

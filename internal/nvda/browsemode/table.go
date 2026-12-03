@@ -69,6 +69,69 @@ func (r *Reader) cellField(table ax.ID, row, col int) *textinfo.ControlField {
 	return nil
 }
 
+// coords applies the remembered row or column to a cell's coordinates.
+func (d *document) followed(c cell, rows bool) cell {
+	if s := d.table; s != nil && s.rows == rows && s.lastRow == c.row && s.lastCol == c.col {
+		if rows {
+			c.col, c.colSpan = s.col, s.colSpan
+		} else {
+			c.row, c.rowSpan = s.row, s.rowSpan
+		}
+	}
+	return c
+}
+
+// remember stores where a movement from one cell to another ended.
+func (d *document) remember(from cell, to *textinfo.TableField, rows bool) {
+	s := &tableSelection{rows: rows, lastRow: to.Row, lastCol: to.Col, row: to.Row, col: to.Col, rowSpan: to.RowSpan, colSpan: to.ColSpan}
+	if rows {
+		s.col, s.colSpan = from.col, from.colSpan
+	} else {
+		s.row, s.rowSpan = from.row, from.rowSpan
+	}
+	d.table = s
+}
+
+// find locates the cell a movement leads to, skipping over missing cells.
+func (r *Reader) find(c cell, m tableMove) *textinfo.ControlField {
+	row, col, step := c.row, c.col, 1
+	pos, span := &col, c.colSpan
+	if m.rows {
+		pos, span = &row, c.rowSpan
+	}
+	switch m.dir {
+	case "next":
+		*pos += span
+	case "previous":
+		step = -1
+		*pos--
+	case "first":
+		*pos = 1
+	case "last":
+		step = -1
+		t := r.tree.ByID[c.table].Table
+		*pos = t.Cols
+		if m.rows {
+			*pos = t.Rows
+		}
+	}
+	for i := 0; i < missingCellLimit && *pos > 0; i++ {
+		if f := r.cellField(c.table, row, col); f != nil {
+			return f
+		}
+		*pos += step
+	}
+	return nil
+}
+
+func (r *Reader) readCell(f *textinfo.ControlField, reason ct.Reason) int {
+	start, end := r.cur.buf.ByID[f.ID].Range()
+	format := r.Config.Format
+	format.ReportTables = true
+	r.speak(start, end, speech.TextOptions{Reason: reason, Format: &format})
+	return start
+}
+
 func (r *Reader) tableMove(ctx context.Context, m tableMove) {
 	d := r.cur
 	c, ok := d.cellAt(d.caret)
@@ -76,70 +139,54 @@ func (r *Reader) tableMove(ctx context.Context, m tableMove) {
 		r.message("Not in a table cell")
 		return
 	}
-	if s := d.table; s != nil && s.rows == m.rows && s.lastRow == c.row && s.lastCol == c.col {
-		if m.rows {
-			c.col, c.colSpan = s.col, s.colSpan
-		} else {
-			c.row, c.rowSpan = s.row, s.rowSpan
-		}
-	}
-	row, col, step := c.row, c.col, 1
-	switch m.dir {
-	case "next":
-		if m.rows {
-			row += c.rowSpan
-		} else {
-			col += c.colSpan
-		}
-	case "previous":
-		step = -1
-		if m.rows {
-			row--
-		} else {
-			col--
-		}
-	case "first":
-		if m.rows {
-			row = 1
-		} else {
-			col = 1
-		}
-	case "last":
-		step = -1
-		t := r.tree.ByID[c.table].Table
-		if m.rows {
-			row = t.Rows
-		} else {
-			col = t.Cols
-		}
-	}
-	var f *textinfo.ControlField
-	for i := 0; i < missingCellLimit && f == nil && row > 0 && col > 0; i++ {
-		f = r.cellField(c.table, row, col)
-		if m.rows {
-			row += step
-		} else {
-			col += step
-		}
-	}
-	edge := f == nil
-	if edge {
+	c = d.followed(c, m.rows)
+	f := r.find(c, m)
+	if f == nil {
 		r.message("Edge of table")
 		if f = r.cellField(c.table, c.row, c.col); f == nil {
 			return
 		}
 	}
-	start, end := d.buf.ByID[f.ID].Range()
-	format := r.Config.Format
-	format.ReportTables = true
-	r.speak(start, end, speech.TextOptions{Reason: ct.ReasonCaret, Format: &format})
-	r.setCaret(ctx, start)
-	t := f.Table
-	sel := &tableSelection{rows: m.rows, lastRow: t.Row, lastCol: t.Col, row: t.Row, col: t.Col, rowSpan: t.RowSpan, colSpan: t.ColSpan}
-	if m.rows {
-		sel.col, sel.colSpan = c.col, c.colSpan
-	} else {
-		sel.row, sel.rowSpan = c.row, c.rowSpan
+	r.setCaret(ctx, r.readCell(f, ct.ReasonCaret))
+	d.remember(c, f.Table, m.rows)
+}
+
+// tableReads read a whole row or column: "next" from the current cell on, moving the
+// cursor; "first" from the start, leaving it where it is.
+var tableReads = map[string]tableMove{
+	"nvda+control+alt+downarrow": {true, "next"}, "nvda+control+alt+rightarrow": {false, "next"},
+	"nvda+control+alt+uparrow": {true, "first"}, "nvda+control+alt+leftarrow": {false, "first"},
+}
+
+func (r *Reader) tableRead(ctx context.Context, m tableMove) {
+	d := r.cur
+	c, ok := d.cellAt(d.caret)
+	if !ok {
+		r.message("Not in a table cell")
+		return
 	}
-	d.table = sel
+	saved := d.table
+	c = d.followed(c, m.rows)
+	f := r.cellField(c.table, c.row, c.col)
+	if m.dir == "first" {
+		f = r.find(c, m)
+	}
+	for at := 0; f != nil; f = r.find(c, tableMove{m.rows, "next"}) {
+		at = r.readCell(f, ct.ReasonSayAll)
+		d.remember(c, f.Table, m.rows)
+		t := f.Table
+		next := cell{t.ID, t.Row, t.Col, t.RowSpan, t.ColSpan}
+		if m.rows {
+			next.col, next.colSpan = c.col, c.colSpan
+		} else {
+			next.row, next.rowSpan = c.row, c.rowSpan
+		}
+		c = next
+		if m.dir == "next" {
+			d.caret = at
+		}
+	}
+	if m.dir == "first" {
+		d.table = saved
+	}
 }

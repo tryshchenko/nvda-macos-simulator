@@ -7,6 +7,7 @@ import (
 
 	"nvda-web/internal/ax"
 	"nvda-web/internal/ia2"
+	ct "nvda-web/internal/nvda/controltypes"
 	"nvda-web/internal/nvda/textinfo"
 )
 
@@ -22,9 +23,21 @@ func Render(root *ia2.Accessible, docURL string) *Buffer {
 	return b
 }
 
+// RenderEditable renders rich text being edited. NVDA reads it through objects and not
+// a buffer, which treats HTML lists as read-only (chromium.PresentationalList).
+func RenderEditable(root *ia2.Accessible, docURL string) *Buffer {
+	b := &Buffer{ByID: map[ax.ID]*Node{}, url: docURL}
+	r := renderer{b: b, root: root, editing: true}
+	r.fill(root, nil, nil, context{})
+	b.finish()
+	b.Walk(func(n *Node) { n.Field.ChildControls = 0 }) // only buffers know list sizes
+	return b
+}
+
 type renderer struct {
-	b    *Buffer
-	root *ia2.Accessible
+	b       *Buffer
+	root    *ia2.Accessible
+	editing bool
 }
 
 type context struct {
@@ -109,6 +122,10 @@ func (r *renderer) fill(a *ia2.Accessible, parent, prev *Node, cx context) *Node
 		}
 	}
 	selectedOnly := role == ia2.RoleSystemList && !a.Is(ia2.StateReadonly) || role == ia2.RoleSystemOutline
+	if tag := at["tag"]; r.editing && role == ia2.RoleSystemList && (tag == "ul" || tag == "ol" || tag == "dl") {
+		selectedOnly = false
+		f.States = f.States.With(ct.StateReadonly)
+	}
 	renderChildren := !(unneededSpace || role == ia2.RoleSystemCombobox || selectedOnly || embeddedApp ||
 		role == ia2.RoleSystemEquation || (nameIsContent && explicit))
 

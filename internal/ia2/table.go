@@ -40,7 +40,9 @@ func (b *builder) tables(t *Accessible) {
 	rowHeaders := map[int][]*Accessible{}
 	for ri, row := range rows {
 		col := 0
+		// Chromium counts ARIA column indexes per row, ignoring cells that span down from above.
 		ariaCol, _ := strconv.Atoi(row.Node.DOM.Attr("aria-colindex"))
+		ariaCol = max(ariaCol, 1)
 		var cells func(p *Accessible)
 		cells = func(p *Accessible) {
 			for _, c := range p.Children {
@@ -58,10 +60,8 @@ func (b *builder) tables(t *Accessible) {
 				if v, err := strconv.Atoi(c.Node.DOM.Attr("aria-colindex")); err == nil {
 					ariaCol = v
 				}
-				if ariaCol > 0 {
-					c.Cell.ariaCol = ariaCol
-					ariaCol += max(cs, span(c.Node.DOM, "aria-colspan"))
-				}
+				c.Cell.ariaCol = ariaCol
+				ariaCol += max(cs, span(c.Node.DOM, "aria-colspan"))
 				for r := ri; r < min(ri+rs, len(rows)); r++ {
 					for k := col; k < col+cs; k++ {
 						t.Table.cells[[2]int{r, k}] = c

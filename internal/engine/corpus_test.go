@@ -52,12 +52,12 @@ func page(html string) string {
 // pronounce imitates the parts of NVDA's symbol pronunciation that the corpus
 // expects. It belongs to audio output, so the engine does not do it.
 var symbols = strings.NewReplacer("•", "bullet", "+", " plus ", "://", ": slash slash ", "/", " slash ", `"`, " ", "[", " ", "]", " ",
-	"！", "", "example.com", "example dot com")
+	"！", "", "example.com", "example dot com", "aaron@thegoogle.rocks", "aaron at thegoogle dot rocks")
 
-var alnum = regexp.MustCompile(`([A-Za-z])(\d)`)
+var alnum = regexp.MustCompile(`([A-Za-z])(\d)|([a-z])([A-Z])`)
 
 func pronounce(s string) string {
-	return strings.Join(strings.Fields(alnum.ReplaceAllString(symbols.Replace(s), "$1 $2")), " ")
+	return strings.Join(strings.Fields(alnum.ReplaceAllString(symbols.Replace(s), "$1$3 $2$4")), " ")
 }
 
 func (s *Session) setting(name string, v any) bool {
