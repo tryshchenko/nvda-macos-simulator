@@ -19,3 +19,18 @@ permits the upgrade.
 
 This project is not affiliated with or endorsed by NV Access. "NVDA" is used
 only to identify the upstream work.
+
+Some NVDA source files that were ported carry a "version 2.0" header without "or
+later". NVDA's copying.txt states that it takes precedence over file headers, and
+licenses NVDA under "version 2 or later".
+
+Third-party material
+--------------------
+internal/ia2 contains constants from IAccessible2 (third_party/IAccessible2/LICENSE)
+and logic ported from Chromium (third_party/chromium/LICENSE), both BSD-3-Clause.
+internal/ia2/testdata/chromium holds Chromium test pages and dumps, same licence.
+internal/engine/testdata/nvda is extracted from NVDA's system tests, GPL-2.0-or-later.
+internal/engine/testdata/aria-practices is from the W3C ARIA Authoring Practices
+Guide, under the W3C Software and Document License.
+internal/audit/axe is axe-core by Deque Systems, MPL-2.0, unmodified.
+vendor/ holds Go modules under the MIT, BSD and Apache-2.0 licences; each keeps its own.

@@ -61,6 +61,37 @@ func pronounce(s string) string {
 	return strings.Join(strings.Fields(alnum.ReplaceAllString(symbols.Replace(s), "$1$3 $2$4")), " ")
 }
 
+// sameSpeech compares announcements. Utterances must correspond one to one, and so must
+// the chunks within them, except where NVDA spells out a symbol as a chunk of its own.
+func sameSpeech(got, want string) bool {
+	g, w := strings.Split(got, "\n"), strings.Split(want, "\n")
+	if len(g) != len(w) {
+		return false
+	}
+	for i := range g {
+		if pronounce(g[i]) != pronounce(w[i]) {
+			return false
+		}
+		if strings.ContainsAny(g[i], `"[/+`) {
+			continue
+		}
+		if !slices.Equal(chunks(g[i]), chunks(w[i])) {
+			return false
+		}
+	}
+	return true
+}
+
+func chunks(line string) []string {
+	var out []string
+	for _, c := range strings.Split(line, "  ") {
+		if c = pronounce(c); c != "" {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
 func (s *Session) setting(name string, v any) bool {
 	on, _ := v.(bool)
 	switch name {
@@ -112,7 +143,7 @@ func TestNVDACorpus(t *testing.T) {
 	defer s.Close()
 
 	var passed, failed, unsupported []string
-	whole := 0
+	whole, spelled := 0, 0
 	for _, c := range cases {
 		if *show != "" && *show != c.Test {
 			continue
@@ -150,7 +181,7 @@ func TestNVDACorpus(t *testing.T) {
 			}
 			ok := err == nil
 			if st.Want != nil {
-				ok = ok && (got == *st.Want || pronounce(got) == pronounce(*st.Want))
+				ok = ok && sameSpeech(got, *st.Want)
 			}
 			for _, part := range st.Contains {
 				ok = ok && strings.Contains(got, part)
@@ -161,6 +192,9 @@ func TestNVDACorpus(t *testing.T) {
 				clean = false
 			case ok:
 				passed = append(passed, id)
+				if st.Want != nil && got != *st.Want {
+					spelled++
+				}
 			default:
 				failed = append(failed, id)
 				clean = false
@@ -178,8 +212,8 @@ func TestNVDACorpus(t *testing.T) {
 		}
 		cancel()
 	}
-	t.Logf("NVDA corpus: %d passed, %d failed, %d unsupported of %d expectations; %d of %d tests pass completely",
-		len(passed), len(failed), len(unsupported), len(passed)+len(failed)+len(unsupported), whole, len(cases))
+	t.Logf("NVDA corpus: %d passed (%d differ only in symbol pronunciation), %d failed, %d unsupported of %d expectations; %d of %d tests pass completely",
+		len(passed), spelled, len(failed), len(unsupported), len(passed)+len(failed)+len(unsupported), whole, len(cases))
 	if *show != "" {
 		return
 	}

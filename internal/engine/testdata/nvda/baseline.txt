@@ -66,7 +66,6 @@ test_ariaDescription_browseMode#0
 test_ariaDescription_browseMode#1
 test_ariaDescription_browseMode#2
 test_ariaDescription_browseMode#3
-test_ariaDescription_sayAll#0
 test_mark_aria_details_role#0
 test_mark_aria_details_role#1
 test_mark_aria_details_role#2
