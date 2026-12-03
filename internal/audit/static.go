@@ -6,9 +6,11 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"nvda-web/internal/ax"
 	"nvda-web/internal/ia2"
+	"nvda-web/internal/nvda/vbuf"
 )
 
 // Static inspects a snapshot of a page.
@@ -104,6 +106,19 @@ var widgetRoles = map[ia2.Role]string{
 	ia2.RoleSystemDialog: "dialog", ia2.RoleSystemGraphic: "image", ia2.RoleIA2InternalFrame: "frame",
 }
 
+// innerTitle finds a title attribute on a descendant of a control.
+func innerTitle(a *ia2.Accessible) string {
+	for _, k := range a.Children {
+		if d := k.Node.DOM; d != nil && strings.TrimSpace(d.Attr("title")) != "" {
+			return strings.TrimSpace(d.Attr("title"))
+		}
+		if t := innerTitle(k); t != "" {
+			return t
+		}
+	}
+	return ""
+}
+
 func (c *checker) controls() {
 	for _, a := range c.all() {
 		d := a.Node.DOM
@@ -132,9 +147,18 @@ func (c *checker) controls() {
 				if a.Role == ia2.RoleSystemText || a.Role == ia2.RoleSystemCombobox {
 					crit = []string{"1.3.1", "3.3.2", "4.1.2"}
 				}
-				c.add(Finding{Rule: "control-name", Title: upper(kind) + " has no accessible name", Status: Confirmed, Severity: sev,
+				status, observed := Confirmed, fmt.Sprintf("Announced only as %q", kind)
+				if a.Role == ia2.RoleSystemLink && a.Value != "" {
+					observed = fmt.Sprintf("NVDA falls back to reading the address: %q", vbuf.NameForURL(a.Value))
+				}
+				if tip := innerTitle(a); tip != "" {
+					// The name computation standard counts this title; Chromium does not.
+					status = Suspected
+					observed += fmt.Sprintf(". Chromium ignores the title %q on an element inside it", tip)
+				}
+				c.add(Finding{Rule: "control-name", Title: upper(kind) + " has no accessible name", Status: status, Severity: sev,
 					WCAG: crit, Element: elementOf(d, a),
-					Expected: "A name that says what the " + kind + " does", Observed: fmt.Sprintf("Announced only as %q", kind)})
+					Expected: "A name that says what the " + kind + " does", Observed: observed})
 			}
 		}
 		if ok && name != "" && a.Node.NameFrom == ax.FromPlaceholder {
@@ -364,7 +388,7 @@ func (c *checker) contrast() {
 	c.elements(func(t *ax.Element) {
 		e := t.Parent
 		if t.Tag != "#text" || strings.TrimSpace(t.Text) == "" || !t.Rendered || t.Bounds.Empty() || e == nil || seen[e] ||
-			e.Style("visibility") == "hidden" || t.Bounds.W <= 1 || t.Bounds.H <= 1 {
+			e.Style("visibility") == "hidden" || t.Bounds.W <= 1 || t.Bounds.H <= 1 || !hasWord(t.Text) || clipped(t) {
 			return
 		}
 		seen[e] = true
@@ -402,13 +426,48 @@ func (c *checker) contrast() {
 	}
 }
 
+// hasWord reports whether s has anything to read; separators and brackets do not count.
+func hasWord(s string) bool {
+	return strings.ContainsFunc(s, func(r rune) bool { return unicode.IsLetter(r) || unicode.IsNumber(r) })
+}
+
+// clipped reports whether text can never be seen where it is: it lies left of or above
+// the page, or wholly outside an ancestor that hides its overflow. Pages do this to give
+// icon buttons and images a text for screen readers.
+func clipped(t *ax.Element) bool {
+	b := t.Bounds
+	if b.X+b.W <= 0 || b.Y+b.H <= 0 {
+		return true
+	}
+	// Absolutely positioned boxes are only clipped from their containing block up.
+	escaping := false
+	for p := t.Parent; p != nil && p.Tag != "body" && p.Tag != "html"; p = p.Parent {
+		pos := p.Style("position")
+		if pos == "fixed" {
+			return false
+		}
+		if escaping && (pos == "static" || pos == "") {
+			continue
+		}
+		pb := p.Bounds
+		if hides(p.Style("overflow-x")) && (b.X+b.W <= pb.X || b.X >= pb.X+pb.W) ||
+			hides(p.Style("overflow-y")) && (b.Y+b.H <= pb.Y || b.Y >= pb.Y+pb.H) {
+			return true
+		}
+		escaping = pos == "absolute"
+	}
+	return false
+}
+
+func hides(overflow string) bool { return overflow == "hidden" || overflow == "clip" }
+
 // background blends the background colours behind an element. It gives up on images,
 // gradients, opacity and positioned elements, whose backdrop the DOM does not determine.
 func background(e *ax.Element) (rgba, bool) {
 	var layers []rgba
 	for p := e; p != nil; p = p.Parent {
-		if p.Styles == nil {
-			continue
+		if len(p.Styles) == 0 {
+			continue // documents and unrendered nodes paint nothing
 		}
 		if o := p.Style("opacity"); o != "" && o != "1" {
 			return rgba{}, false

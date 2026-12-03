@@ -2,6 +2,7 @@ package audit
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -156,5 +157,23 @@ func TestInteractionRules(t *testing.T) {
 	_, fs, err = Activate(e.ctx, e.Session, e.byID(t, "save"), "enter", 300*time.Millisecond)
 	if got := rules(fs); err != nil || !slices.Equal(got, []string{"silent-change"}) {
 		t.Errorf("status: err=%v rules=%v", err, got)
+	}
+}
+
+// TestLivePatterns covers false positives met on public websites.
+func TestLivePatterns(t *testing.T) {
+	e := start(t)
+	e.open(t, "live-patterns.html")
+	var got []string
+	for _, f := range problems(Static(e.Reader.Tree())) {
+		got = append(got, fmt.Sprintf("%s %s %s", f.Status, f.Rule, f.Element.Path))
+		if f.Rule == "control-name" && (!strings.Contains(f.Observed, `"vote id=1"`) || !strings.Contains(f.Observed, `"upvote"`)) {
+			t.Errorf("observed %q", f.Observed)
+		}
+	}
+	slices.Sort(got)
+	want := []string{"confirmed contrast p#visible", "suspected control-name a#vote"}
+	if !slices.Equal(got, want) {
+		t.Errorf("findings\n got %q\nwant %q", got, want)
 	}
 }
