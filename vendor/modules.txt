@@ -65,6 +65,8 @@ github.com/chromedp/cdproto/webmcp
 github.com/chromedp/chromedp
 github.com/chromedp/chromedp/device
 github.com/chromedp/chromedp/kb
+github.com/chromedp/chromedp/remote
+github.com/chromedp/chromedp/remote/internal/websocket
 # github.com/go-json-experiment/json v0.0.0-20260213210345-44df1a37e875
 ## explicit; go 1.25
 github.com/go-json-experiment/json
