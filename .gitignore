@@ -1,0 +1,6 @@
+/bin/
+/nvda-web
+/reports/
+*.test
+*.out
+.DS_Store
