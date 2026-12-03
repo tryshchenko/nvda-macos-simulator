@@ -3,6 +3,7 @@ package mcpserver
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -12,6 +13,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"nvda-web/internal/browser"
+	"nvda-web/internal/browser/browsertest"
 )
 
 type client struct {
@@ -74,7 +76,7 @@ func TestJourney(t *testing.T) {
 	defer srv.Close()
 	got, isErr := c.call("navigate", map[string]any{"url": srv.URL + "/good.html"})
 	if isErr && strings.Contains(got, "start browser") {
-		t.Skip(got)
+		browsertest.Unavailable(t, errors.New(got))
 	}
 	c.expect("read", nil, "heading  level 1  Order tea", "A cup of tea")
 	c.expect("jump", map[string]any{"type": "heading"}, "Order tea  heading  level 1")

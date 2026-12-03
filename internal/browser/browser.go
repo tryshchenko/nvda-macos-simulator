@@ -106,13 +106,16 @@ func Open(parent context.Context, o Options) (*Page, error) {
 		if o.Headed {
 			opts = append(opts, chromedp.VisibleWindow)
 		}
+		if o.ExecPath == "" {
+			o.ExecPath = os.Getenv("NVDA_WEB_BROWSER")
+		}
 		if o.ExecPath != "" {
 			opts = append(opts, chromedp.ExecPath(o.ExecPath))
 		}
 		if o.UserDataDir != "" {
 			opts = append(opts, chromedp.UserDataDir(o.UserDataDir))
 		}
-		if o.NoSandbox || (os.Geteuid() == 0 && os.Getenv("container") != "") {
+		if o.NoSandbox || os.Getenv("NVDA_WEB_NO_SANDBOX") != "" {
 			opts = append(opts, chromedp.NoSandbox)
 		}
 		ctx, cancel = chromedp.NewExecAllocator(parent, opts...)

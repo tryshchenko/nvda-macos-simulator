@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"nvda-web/internal/browser"
+	"nvda-web/internal/browser/browsertest"
 	"nvda-web/internal/ia2"
 )
 
@@ -158,7 +159,7 @@ func TestChromiumGoldens(t *testing.T) {
 	}
 	p, err := browser.Open(context.Background(), browser.Options{})
 	if err != nil {
-		t.Skipf("no browser available: %v", err)
+		browsertest.Unavailable(t, err)
 	}
 	defer p.Close()
 	srv := httptest.NewServer(http.FileServer(http.Dir(corpus)))

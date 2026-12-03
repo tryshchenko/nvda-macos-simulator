@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"nvda-web/internal/ax"
+	"nvda-web/internal/browser/browsertest"
 )
 
 func openPage(t *testing.T, html string) (*Page, context.Context) {
@@ -19,7 +20,7 @@ func openPage(t *testing.T, html string) (*Page, context.Context) {
 	t.Cleanup(cancel)
 	p, err := Open(context.Background(), Options{})
 	if err != nil {
-		t.Skipf("no browser available: %v", err)
+		browsertest.Unavailable(t, err)
 	}
 	t.Cleanup(p.Close)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

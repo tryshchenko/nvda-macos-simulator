@@ -1,0 +1,32 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+env:
+  # The golden files describe this version. Change them together.
+  CHROME: 158.0.8127.107
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, platform: linux64, binary: chrome-linux64/chrome }
+          - { os: macos-latest, platform: mac-arm64, binary: "chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - name: Install the pinned Chrome
+        run: |
+          curl -sSfo chrome.zip "https://storage.googleapis.com/chrome-for-testing-public/$CHROME/${{ matrix.platform }}/chrome-${{ matrix.platform }}.zip"
+          unzip -q chrome.zip -d "$RUNNER_TEMP"
+          echo "NVDA_WEB_BROWSER=$RUNNER_TEMP/${{ matrix.binary }}" >> "$GITHUB_ENV"
+      - name: Allow Chrome's sandbox
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: go vet ./...
+      - run: go test -v -timeout 20m ./... | tee test.log | grep -E '^(ok|FAIL|---|panic)|goldens:|corpus:|regression'
+        shell: bash
+      - run: go build -o bin/nvda-web ./cmd/nvda-web

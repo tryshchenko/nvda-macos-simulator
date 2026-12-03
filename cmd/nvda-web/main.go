@@ -68,7 +68,7 @@ func run(ctx context.Context, args []string, w io.Writer) error {
 	fs := flag.NewFlagSet("nvda-web "+cmd, flag.ContinueOnError)
 	var o browser.Options
 	fs.BoolVar(&o.Headed, "headed", false, "show the browser window")
-	fs.StringVar(&o.ExecPath, "browser", os.Getenv("NVDA_WEB_BROWSER"), "path of the Chromium binary")
+	fs.StringVar(&o.ExecPath, "browser", "", "path of the Chromium binary; $NVDA_WEB_BROWSER by default")
 	fs.StringVar(&o.RemoteURL, "attach", "", "attach to a running browser, such as http://localhost:9222")
 	fs.StringVar(&o.UserDataDir, "profile", "", "browser profile directory; a temporary one by default")
 	fs.BoolVar(&o.NoSandbox, "no-sandbox", false, "needed when running as root in a container")

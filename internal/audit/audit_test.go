@@ -11,6 +11,7 @@ import (
 
 	"nvda-web/internal/ax"
 	"nvda-web/internal/browser"
+	"nvda-web/internal/browser/browsertest"
 	"nvda-web/internal/engine"
 )
 
@@ -24,7 +25,7 @@ func start(t *testing.T) *env {
 	t.Helper()
 	s, err := engine.Open(context.Background(), browser.Options{})
 	if err != nil {
-		t.Skipf("no browser available: %v", err)
+		browsertest.Unavailable(t, err)
 	}
 	srv := httptest.NewServer(http.FileServer(http.Dir("testdata")))
 	ctx, cancel := context.WithTimeout(t.Context(), 120*time.Second)

@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"nvda-web/internal/browser"
+	"nvda-web/internal/browser/browsertest"
 )
 
 var (
@@ -106,7 +107,7 @@ func TestNVDACorpus(t *testing.T) {
 
 	s, err := Open(context.Background(), browser.Options{})
 	if err != nil {
-		t.Skipf("no browser available: %v", err)
+		browsertest.Unavailable(t, err)
 	}
 	defer s.Close()
 
