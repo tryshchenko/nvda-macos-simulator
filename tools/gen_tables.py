@@ -28,7 +28,7 @@ state_src = (nvda / "source/controlTypes/state.py").read_text()
 
 
 def labels(src, name, enum):
-    body = src[src.index(name):]
+    body = src[src.index(f"{name}: dict"):]
     body = body[: body.index("\n}\n")]
     return dict(re.findall(rf'{enum}\.(\w+): (?:_|pgettext)\((?:"[^"]*", )?"([^"]*)"\)', body))
 
