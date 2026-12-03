@@ -40,6 +40,7 @@ func (b *builder) tables(t *Accessible) {
 	rowHeaders := map[int][]*Accessible{}
 	for ri, row := range rows {
 		col := 0
+		ariaCol, _ := strconv.Atoi(row.Node.DOM.Attr("aria-colindex"))
 		var cells func(p *Accessible)
 		cells = func(p *Accessible) {
 			for _, c := range p.Children {
@@ -54,6 +55,13 @@ func (b *builder) tables(t *Accessible) {
 				}
 				rs, cs := span(c.Node.DOM, "rowspan"), span(c.Node.DOM, "colspan")
 				c.Cell = &Cell{Table: t, Row: ri, Col: col, RowSpan: rs, ColSpan: cs}
+				if v, err := strconv.Atoi(c.Node.DOM.Attr("aria-colindex")); err == nil {
+					ariaCol = v
+				}
+				if ariaCol > 0 {
+					c.Cell.ariaCol = ariaCol
+					ariaCol += max(cs, span(c.Node.DOM, "aria-colspan"))
+				}
 				for r := ri; r < min(ri+rs, len(rows)); r++ {
 					for k := col; k < col+cs; k++ {
 						t.Table.cells[[2]int{r, k}] = c
@@ -85,10 +93,8 @@ func (b *builder) tables(t *Accessible) {
 }
 
 func span(d *ax.Element, name string) int {
-	for _, attr := range []string{name, "aria-" + name} {
-		if v, err := strconv.Atoi(d.Attr(attr)); err == nil && v > 0 && v < 1001 {
-			return v
-		}
+	if v, err := strconv.Atoi(d.Attr(name)); err == nil && v > 0 && v < 1001 {
+		return v
 	}
 	return 1
 }

@@ -126,8 +126,10 @@ def mapping(start, end):
     res, cases = {}, []
     # A group of case labels maps to the LAST role constant before the next group;
     # groups whose role depends on more than the enum are overridden by hand in roles.go.
-    for tok in re.finditer(r"case ax::mojom::Role::(k\w+):|\b((?:IA2_ROLE|ROLE_SYSTEM)_\w+)", src):
-        if tok[1]:
+    for tok in re.finditer(r"case ax::mojom::Role::(k\w+):|\b((?:IA2_ROLE|ROLE_SYSTEM)_\w+)|(break;)", src):
+        if tok[3]:
+            cases = []  # a group without a constant keeps its MSAA role
+        elif tok[1]:
             if cases and cases[-1][1]:
                 cases = []
             cases.append([tok[1], False])

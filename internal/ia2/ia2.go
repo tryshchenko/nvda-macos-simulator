@@ -95,6 +95,7 @@ type Cell struct {
 	Table                  *Accessible
 	Row, Col               int
 	RowSpan, ColSpan       int
+	ariaCol                int // aria-colindex, explicit or implied by the previous cell
 	ColHeaders, RowHeaders []*Accessible
 }
 
@@ -187,6 +188,7 @@ func Build(t *ax.Tree) *Tree {
 		}
 	}
 	b.each(b.out.Root, b.relations)
+	b.each(b.out.Root, b.activeDescendants)
 	b.each(b.out.Root, b.tables)
 	b.each(b.out.Root, b.groupPosition)
 	b.each(b.out.Root, b.attributes)
@@ -207,7 +209,8 @@ func (b *builder) each(a *Accessible, f func(*Accessible)) {
 
 // convert builds the platform objects for a node. Ignored nodes yield their children.
 func (b *builder) convert(n *ax.Node, parent *Accessible) []*Accessible {
-	if n.Ignored {
+	// Chromium leaves row groups out of the platform tree.
+	if n.Ignored || ChromeRole(n.ChromeRole) == CRRowGroup {
 		var out []*Accessible
 		for _, c := range n.Children {
 			out = append(out, b.convert(c, parent)...)
@@ -248,6 +251,10 @@ func isTextField(n *ax.Node) bool {
 	switch ChromeRole(n.ChromeRole) {
 	case CRTextField, CRSearchBox, CRTextFieldWithComboBox:
 		return true
+	case CRSpinButton:
+		if n.DOM != nil && n.DOM.Tag == "input" {
+			return true
+		}
 	}
 	return isEditableRoot(n)
 }
@@ -283,6 +290,9 @@ func isLeaf(a *Accessible) bool {
 		return false
 	}
 	switch a.chrome() {
+	case CRButton:
+		// BrowserAccessibility::IsLeaf: a lone text child would be spoken twice.
+		return len(a.Children) == 1 && a.Children[0].IsText()
 	case CRImage:
 		r := a.Node.DOM.Attr("role")
 		return r == "img" || r == "image"

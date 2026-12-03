@@ -718,7 +718,6 @@ var chromeToIA2 = map[ChromeRole]Role{
 	CRMark:                      RoleIA2Mark,
 	CRMenuItemCheckBox:          RoleIA2CheckMenuItem,
 	CRMenuItemRadio:             RoleIA2RadioMenuItem,
-	CRMeter:                     RoleIA2Landmark,
 	CRNavigation:                RoleIA2Landmark,
 	CRNote:                      RoleIA2Note,
 	CRParagraph:                 RoleIA2Paragraph,

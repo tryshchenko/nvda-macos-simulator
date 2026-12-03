@@ -45,7 +45,7 @@ func role(a *Accessible) (msaa, effective Role) {
 			i2 = RoleIA2Form
 		}
 	case CRCanvas:
-		if a.Node.DOM == nil || len(a.Node.DOM.Children) == 0 {
+		if !hasFallback(a.Node.DOM) {
 			i2 = 0
 		}
 	case CRImage:
@@ -134,7 +134,7 @@ func (b *builder) properties(a *Accessible) {
 			s |= bits
 		}
 	}
-	set(n.Is("busy") && (cr != CRRootWebArea || len(a.Children) == 0), StateBusy)
+	set((n.Is("busy") || d.Attr("aria-busy") == "true") && (cr != CRRootWebArea || len(a.Children) == 0), StateBusy)
 	set(n.Prop("expanded") == "false", StateCollapsed)
 	set(n.Is("expanded"), StateExpanded)
 	set(n.Is("focusable"), StateFocusable)
@@ -163,7 +163,7 @@ func (b *builder) properties(a *Accessible) {
 	switch {
 	case n.Is("disabled"):
 		s |= StateUnavailable
-	case n.Is("readonly"):
+	case n.Is("readonly"), d.Attr("aria-readonly") == "true" && controlRoles[cr]:
 		s |= StateReadonly
 	case readonlyByDefault[cr] && !richlyEditable(n):
 		s |= StateReadonly
@@ -181,7 +181,7 @@ func (b *builder) properties(a *Accessible) {
 	if v := n.Prop("invalid"); v != "" && v != "false" {
 		s |= State2InvalidEntry
 	}
-	set(n.Is("required"), State2Required)
+	set(n.Is("required") || (d != nil && d.HasAttr("required") && controlRoles[cr]), State2Required)
 	set(n.Prop("orientation") == "vertical", State2Vertical)
 	set(n.Prop("orientation") == "horizontal", State2Horizontal)
 	set(editable(n), State2Editable)
@@ -205,9 +205,21 @@ func (b *builder) properties(a *Accessible) {
 	a.Actions = actions(a)
 }
 
-// editable ports the kEditable state, which read-only and disabled fields do not have.
+// editable ports the kEditable state. Read-only fields have it too.
 func editable(n *ax.Node) bool {
-	return n.Prop("editable") != "" && !n.Is("readonly") && !n.Is("disabled")
+	return n.Prop("editable") != "" || (isAtomicTextField(n) && !n.Is("disabled"))
+}
+
+func hasFallback(canvas *ax.Element) bool {
+	if canvas == nil {
+		return false
+	}
+	for _, c := range canvas.Children {
+		if c.Tag != "#text" || strings.TrimSpace(c.Text) != "" {
+			return true
+		}
+	}
+	return false
 }
 
 // inLink ports AXObject::IsLinked: images and text inside a link carry the linked state.
@@ -270,6 +282,42 @@ func resolveURL(base, ref string) string {
 		return ref
 	}
 	return r.String()
+}
+
+var activeDescendantRoles = map[ChromeRole]bool{
+	CRListBoxOption: true, CRMenuListOption: true, CRMenuItem: true, CRMenuItemCheckBox: true, CRMenuItemRadio: true,
+	CRTab: true, CRTreeItem: true, CRRow: true, CRCell: true, CRGridCell: true, CRColumnHeader: true, CRRowHeader: true,
+	CRRadioButton: true, CRCheckBox: true,
+}
+
+// activeDescendants ports AXNode::IsLikelyARIAActiveDescendant: items that
+// aria-activedescendant can point to count as focusable.
+func (b *builder) activeDescendants(a *Accessible) {
+	d := a.Node.DOM
+	if !activeDescendantRoles[a.chrome()] || d.Attr("role") == "" || d.Attr("id") == "" || a.Is(StateUnavailable) {
+		return
+	}
+	for p := a.Parent; p != nil; p = p.Parent {
+		if p.Node.DOM.HasAttr("aria-activedescendant") || b.controlledByCombo(p) {
+			a.State |= StateFocusable
+			return
+		}
+	}
+}
+
+func (b *builder) controlledByCombo(list *Accessible) bool {
+	switch list.chrome() {
+	case CRListBox, CRTree, CRGrid, CRTreeGrid, CRDialog:
+	default:
+		return false
+	}
+	for _, c := range b.out.ByID {
+		if c.Node.DOM.HasAttr("aria-activedescendant") && (c.Role == RoleSystemCombobox || isTextField(c.Node)) &&
+			slices.Contains(c.Controls, list) {
+			return true
+		}
+	}
+	return false
 }
 
 // relations links objects, and derives the reverse of aria-details.
@@ -349,7 +397,7 @@ func (b *builder) attributes(a *Accessible) {
 		put("details-roles", strings.Join(roles, " "))
 	}
 	b.live(a)
-	if n.HasName && n.NameFrom != ax.FromNone {
+	if a.HasName && n.NameFrom != ax.FromNone {
 		put("name-from", string(n.NameFrom))
 		if n.NameFrom != ax.FromContents {
 			put("explicit-name", "true")
@@ -366,16 +414,15 @@ func (b *builder) attributes(a *Accessible) {
 		put("layout-guess", "true")
 	}
 	if a.Table != nil {
-		if v := d.Attr("aria-rowcount"); v != strconv.Itoa(a.Table.Rows) {
-			put("rowcount", v)
-		}
-		if v := d.Attr("aria-colcount"); v != strconv.Itoa(a.Table.Cols) {
-			put("colcount", v)
+		rows, cols := d.Attr("aria-rowcount"), d.Attr("aria-colcount")
+		if (rows != "" && rows != strconv.Itoa(a.Table.Rows)) || (cols != "" && cols != strconv.Itoa(a.Table.Cols)) {
+			put("rowcount", rows)
+			put("colcount", cols)
 		}
 	}
 	if c := a.Cell; c != nil {
-		if v := d.Attr("aria-colindex"); v != strconv.Itoa(c.Col+1) {
-			put("colindex", v)
+		if c.ariaCol > 0 && c.ariaCol != c.Col+1 {
+			put("colindex", strconv.Itoa(c.ariaCol))
 		}
 		rowIndex := d.Attr("aria-rowindex")
 		for p := a.Parent; rowIndex == "" && p != nil && p != c.Table; p = p.Parent {
@@ -400,10 +447,10 @@ func (b *builder) attributes(a *Accessible) {
 func (b *builder) live(a *Accessible) {
 	if v := a.Node.Prop("live"); v != "" {
 		a.Attrs["live"] = v
-		if a.Node.Is("atomic") {
-			a.Attrs["atomic"] = "true"
+		if at := a.Node.Prop("atomic"); at != "" {
+			a.Attrs["atomic"] = at
 		}
-		if r := a.Node.DOM.Attr("aria-relevant"); r != "" {
+		if r := a.Node.Prop("relevant"); r != "" {
 			a.Attrs["relevant"] = r
 		}
 		a.Attrs["container-live"] = v

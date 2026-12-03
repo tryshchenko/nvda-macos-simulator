@@ -76,6 +76,23 @@ func (e *Element) Lang() string {
 	return ""
 }
 
+// InnerText concatenates the text below the element.
+func (e *Element) InnerText() string {
+	if e == nil {
+		return ""
+	}
+	var b strings.Builder
+	var walk func(e *Element)
+	walk = func(e *Element) {
+		b.WriteString(e.Text)
+		for _, c := range e.Children {
+			walk(c)
+		}
+	}
+	walk(e)
+	return b.String()
+}
+
 // NameFrom says where an accessible name or description came from. Values follow
 // Chromium's "name-from" vocabulary.
 type NameFrom string

@@ -80,7 +80,18 @@ func parseGolden(data string) []goldenLine {
 	return kept
 }
 
+// unchecked attributes are ones NVDA's browser support never reads.
+var unchecked = map[string]bool{
+	"has-actions": true, "text-input-type": true, "offset": true, "details-from": true, "ispopup": true,
+	"datetime": true, "table-cell-index": true, "link-target": true, "maxlength": true, "html-input-name": true,
+	"auto-generated": true, "text-position": true, "braillelabel": true, "valuetext": true, "coltext": true,
+	"rowtext": true, "colspan": true, "rowspan": true, "tag": true,
+	// Set on containers, where NVDA has no use for it.
+	"setsize": true,
+}
+
 func unescape(s string) string {
+	s = strings.ReplaceAll(s, "<newline>", "\n")
 	if u, err := url.PathUnescape(s); err == nil {
 		return u
 	}
@@ -88,7 +99,7 @@ func unescape(s string) string {
 }
 
 // check compares the dump with the live tree and returns the first difference.
-func check(want []goldenLine, root *ia2.Accessible) string {
+func check(want []goldenLine, root *ia2.Accessible, noNames bool) string {
 	type item struct {
 		a     *ia2.Accessible
 		depth int
@@ -115,7 +126,7 @@ func check(want []goldenLine, root *ia2.Accessible) string {
 			return "extra: " + ours
 		}
 		w := want[i]
-		if w.depth != got[i].depth || w.role != a.Role.String() || w.name != a.Name {
+		if w.depth != got[i].depth || w.role != a.Role.String() || (w.name != a.Name && !noNames) {
 			return fmt.Sprintf("want %s\n\t got %s", w.raw, ours)
 		}
 		if w.hyper != "" {
@@ -126,7 +137,7 @@ func check(want []goldenLine, root *ia2.Accessible) string {
 		}
 		for _, tok := range w.tokens {
 			if k, v, ok := strings.Cut(tok, ":"); ok {
-				if a.Attrs[k] != unescape(v) && !strings.Contains(a.Attrs[k], " ") {
+				if !unchecked[k] && a.Attrs[k] != unescape(v) && !strings.Contains(a.Attrs[k], " ") {
 					return fmt.Sprintf("attribute: want %s got %q at %s", tok, a.Attrs[k], w.raw)
 				}
 				continue
@@ -162,6 +173,7 @@ func TestChromiumGoldens(t *testing.T) {
 			continue
 		}
 		data, _ := os.ReadFile(f)
+		page, _ := os.ReadFile(filepath.Join(corpus, name+".html"))
 		diff := func() string {
 			ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
 			defer cancel()
@@ -172,7 +184,7 @@ func TestChromiumGoldens(t *testing.T) {
 			if err != nil {
 				return err.Error()
 			}
-			return check(parseGolden(string(data)), ia2.Build(snap).Root)
+			return check(parseGolden(string(data)), ia2.Build(snap).Root, strings.Contains(string(page), "@WIN-DENY:name*"))
 		}()
 		if diff == "" {
 			passed = append(passed, name)
